@@ -1514,15 +1514,29 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
 
   // All locally hosted audio shares one AudioContext. No device registration.
   const SOUND_FILES = {bgm:'bgm.mp3', impact:'impact.mp3', correct:'correct.mp3', incorrect:'incorrect.mp3', clear:'clear.mp3'};
+  const EFFECT_GAIN = {impact: 2.0, correct: 2.0, incorrect: 2.0, clear: 1.4};
   const soundBuffers = new Map();
   const fallbackMusic = new Audio(BGM);
   fallbackMusic.loop = true;
-  let soundContext, musicSource, musicGain, soundReady, soundSources = [];
+  let soundContext, musicSource, musicGain, mixLimiter, soundReady, soundSources = [];
   let wantsMusic = false;
   function audioContext() {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) throw new Error('Web Audio unavailable');
     return soundContext ||= new C();
+  }
+  // Guard the mixed Web Audio signal against loud transient peaks.
+  function mixOutput(c) {
+    if (!mixLimiter) {
+      mixLimiter = c.createDynamicsCompressor();
+      mixLimiter.threshold.value = -3;
+      mixLimiter.knee.value = 0;
+      mixLimiter.ratio.value = 20;
+      mixLimiter.attack.value = 0.003;
+      mixLimiter.release.value = 0.1;
+      mixLimiter.connect(c.destination);
+    }
+    return mixLimiter;
   }
   function unlockSound() {
     try { const c = audioContext(); if (c.state !== 'running') c.resume().catch(()=>{}); } catch(e) { console.warn(e); }
@@ -1545,7 +1559,7 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
       musicGain = c.createGain();
       musicSource.buffer = soundBuffers.get('bgm');
       musicSource.loop = true;
-      musicSource.connect(musicGain); musicGain.connect(c.destination);
+      musicSource.connect(musicGain); musicGain.connect(mixOutput(c));
       setMusicVolume(); musicSource.start();
     } catch(e) { musicSource = null; fallbackMusic.play().catch(()=>{}); }
   }
@@ -1576,8 +1590,11 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
       const c=audioContext(); let at=c.currentTime+0.015;
       for (const key of keys) {
         const buffer=soundBuffers.get(key); if (!buffer) continue;
-        const source=c.createBufferSource(); source.buffer=buffer; source.connect(c.destination);
-        source.onended=()=>{ soundSources=soundSources.filter(s=>s!==source); source.disconnect(); };
+        const source=c.createBufferSource();
+        const gain=c.createGain();
+        gain.gain.value=EFFECT_GAIN[key] ?? 1;
+        source.buffer=buffer; source.connect(gain); gain.connect(mixOutput(c));
+        source.onended=()=>{ soundSources=soundSources.filter(s=>s!==source); source.disconnect(); gain.disconnect(); };
         source.start(at); soundSources.push(source); at+=buffer.duration+0.05;
       }
     } catch(e) { console.warn('効果音',e); }
