@@ -1557,7 +1557,7 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
   let run = null;
 
   // All locally hosted audio shares one AudioContext. No device registration.
-  const SOUND_FILES = {bgm:'bgm.mp3', impact:'impact.mp3', correct:'correct.mp3', incorrect:'incorrect.mp3', clear:'clear.mp3'};
+  const SOUND_FILES = {bgm:'bgm.mp3', impact:'correct.mp3', correct:'impact.mp3', incorrect:'incorrect.mp3', clear:'clear.mp3'};
   const EFFECT_GAIN = {impact: 4.0, correct: 4.5, incorrect: 2.5, clear: 1.6};
   // Keep the background below the learner's speaking voice.
   const BGM_GAIN_SCALE = 0.25;
@@ -1869,9 +1869,9 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
       ? 'つぎへ'
       : show
         ? '読める'
-        : '読めた';
+        : 'よめた';
 
-    no.textContent = '読めない';
+    no.textContent = 'よめない';
 
     no.style.visibility =
       intro || show ? 'hidden' : 'visible';
