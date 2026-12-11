@@ -1055,52 +1055,43 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
 @media (max-height:640px) {body.is-home .hamburger-btn {width:36px;height:36px;padding:7px;}.clear-hero {height:23dvh;}}
 
 
-/* ===== ぼうけんのごほうび：クリア・進化 ===== */
-#clearOverlay {padding: max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom)); background:radial-gradient(ellipse at 50% 35%,#235f3e 0%,#0a2118 52%,#030e0dea 100%); isolation:isolate; overflow-y:auto;}
-#clearOverlay .clear-card {box-sizing:border-box;position:relative;z-index:1;width:min(440px,100%);max-height:calc(100dvh - 24px);padding:clamp(10px,2dvh,20px) 15px 15px;display:grid;justify-items:center;gap:clamp(4px,1dvh,9px);overflow:auto;border:3px solid #efc768;border-radius:22px;background:radial-gradient(ellipse at 50% 35%,#256b45 0%,#143d2b 45%,#08291e 100%);color:#fff0b5;box-shadow:0 0 0 2px #775022,0 0 30px #e9ba5855,inset 0 0 22px #0008;text-align:center;}
-#clearOverlay.visible .clear-card {animation:reward-arrive .42s cubic-bezier(.2,.8,.3,1) both;}
-#clearOverlay .reward-kicker {font-size:11px;font-weight:900;letter-spacing:.28em;color:#ffde8c;}
-#clearOverlay .clear-title {margin:0;font-size:clamp(32px,9vw,48px);line-height:1.12;letter-spacing:.04em;color:#fff6cc;text-shadow:0 2px #c88c24,0 4px #694018,0 0 16px #ffd36b99;}
-#clearOverlay .reward-subtitle {font-size:clamp(14px,4vw,19px);font-weight:900;color:#ffe1a0;}
-#clearOverlay .reward-art {position:relative;display:grid;place-items:center;width:100%;height:clamp(128px,34dvh,290px);isolation:isolate;overflow:hidden;border-radius:14px;}
-#clearOverlay .reward-rays {position:absolute;inset:-35%;z-index:-1;background:repeating-conic-gradient(from 8deg,#ffcc6333 0deg 10deg,transparent 10deg 24deg);mask-image:radial-gradient(ellipse,#000 10%,transparent 67%);transform:rotate(0deg);}
-#clearOverlay.visible .reward-rays {animation:reward-rays 12s linear 2;}
-#clearOverlay .clear-hero {position:relative;inset:auto;width:auto;height:100%;max-height:100%;max-width:96%;margin:0;object-fit:contain;transform:none;border-radius:10px;filter:drop-shadow(0 0 12px #ffd76e66);}
-#clearOverlay #clear-stars {position:absolute;bottom:0;left:50%;transform:translateX(-50%);margin:0;font-size:clamp(28px,7vw,40px);letter-spacing:3px;white-space:nowrap;line-height:1.1;color:#ffe18b;text-shadow:0 2px #8c4d12,0 0 9px #ffb931,1px 1px #603508;}
-#clearOverlay.visible #clear-stars {animation:reward-stars .65s .15s both;}
-#clearOverlay .reward-stats {width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0;font-size:inherit;color:#fff1c0;}
-#clearOverlay .reward-stat {padding:7px 2px;background:linear-gradient(160deg,#184d35,#102b21);border:1px solid #b68a42;border-radius:10px;display:grid;gap:2px;align-content:center;}
-#clearOverlay .reward-stat span {font-size:clamp(10px,3vw,13px);font-weight:800;line-height:1.3;}
-#clearOverlay .reward-stat strong {color:#ffe5a0;font-size:clamp(23px,6vw,30px);line-height:1.05;text-shadow:0 2px #70471a;}
-#clearOverlay .reward-stat small {font-size:.43em;margin-left:2px;}
-#clearOverlay .result-detail {color:#fff0bd;font-size:clamp(12px,3.5vw,15px);line-height:1.35;margin:1px 0;font-weight:900;}
-#clearOverlay .reward-evolution {width:100%;border:1px solid #f9d570;background:linear-gradient(90deg,#704213,#b98730,#704213);border-radius:8px;color:#fff4c8;font-size:clamp(13px,3.7vw,16px);font-weight:900;padding:5px;}
-#clearOverlay .reward-evolution[hidden],#clearOverlay .result-home[hidden] {display:none!important;}
-#clearOverlay .clear-start-btn {width:min(100%,300px);max-width:none;font-size:clamp(16px,4.7vw,21px);padding:10px 12px;line-height:1.2;background:linear-gradient(170deg,#fff1ae,#e8b44c 45%,#b4771c);border:2px solid #ffe9a0;border-radius:12px;color:#382309;text-shadow:0 1px #fff5c5;box-shadow:0 4px #664219;}
-#clearOverlay .clear-start-btn:active {transform:translateY(2px);box-shadow:0 2px #664219;}
-#clearOverlay .result-home {margin:0;color:#f4d99e;font-size:13px;padding:3px;}
-#clearOverlay .reward-confetti {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
-#clearOverlay .reward-confetti i {position:absolute;top:-18px;left:var(--x);width:var(--w);height:calc(var(--w)*1.7);background:var(--c);border-radius:2px;opacity:0;}
-#clearOverlay.visible .reward-confetti i {animation:reward-fall var(--t) var(--delay) ease-in both;}
-#clearOverlay.is-evolved {background:radial-gradient(ellipse at 50% 35%,#c39b46,#285e3d 45%,#061b13 85%);}
-#clearOverlay.is-evolved .clear-card {border-color:#fff0a5;box-shadow:0 0 0 3px #b87d20,0 0 46px #ffd76caa,inset 0 0 30px #ffc65522;}
-#clearOverlay.is-evolved .reward-art {height:clamp(138px,39dvh,330px);}
-#clearOverlay.is-evolved .clear-hero {filter:drop-shadow(0 0 20px #ffdc7aaa);}
-#clearOverlay.is-evolved .reward-rays {background:repeating-conic-gradient(from 8deg,#ffdb7588 0deg 9deg,transparent 9deg 21deg);}
-#clearOverlay.visible.is-evolved .clear-hero {animation:reward-evolve .8s .08s both;}
-@keyframes reward-arrive {from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
-@keyframes reward-stars {0%{opacity:0;transform:translateX(-50%) scale(.4)}65%{opacity:1;transform:translateX(-50%) scale(1.15)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
-@keyframes reward-rays {to{transform:rotate(180deg)}}
-@keyframes reward-fall {0%{opacity:0;transform:translateY(0) rotate(0deg)}10%{opacity:.9}90%{opacity:.8}100%{opacity:0;transform:translateY(105dvh) rotate(520deg)}}
-@keyframes reward-evolve {0%{opacity:0;transform:scale(.75)}65%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
-@media (orientation:landscape) and (max-height:500px) {
-  #clearOverlay .clear-card {width:min(720px,100%);grid-template-columns:minmax(130px,1fr) minmax(220px,1.3fr);gap:5px 14px;padding:9px 14px;}
-  #clearOverlay .reward-art {grid-column:1;grid-row:1 / 8;height:min(72dvh,290px);align-self:center;}
-  #clearOverlay .reward-kicker,#clearOverlay .clear-title,#clearOverlay .reward-subtitle,#clearOverlay .reward-evolution,#clearOverlay .reward-stats,#clearOverlay .result-detail,#clearOverlay .clear-start-btn,#clearOverlay .result-home {grid-column:2;}
-  #clearOverlay .clear-title {font-size:28px;} #clearOverlay .reward-subtitle {font-size:13px;}
-  #clearOverlay .reward-stat {padding:4px 2px;} #clearOverlay .reward-stat strong {font-size:22px;}
+
+/* ===== 全画面クエストクリア演出 ===== */
+#clearOverlay {padding:0;isolation:isolate;overflow:hidden;background:#081e15;}
+#clearOverlay .clear-card {position:absolute;inset:0;width:100%;height:100%;max-height:none;max-width:none;padding:0;border:0;border-radius:0;box-shadow:none;background:none;overflow:hidden;isolation:isolate;}
+#clearOverlay .reward-art {position:absolute;inset:0;width:100%;height:100%;overflow:hidden;z-index:0;isolation:isolate;}
+#clearOverlay .reward-art::before {content:"";position:absolute;inset:-25px;background-image:var(--victory-art,none);background-position:center;background-size:cover;filter:blur(17px) brightness(.64);z-index:-1;transform:scale(1.06);}
+#clearOverlay .clear-hero {position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;margin:0;border-radius:0;transform:none;filter:none;}
+#clearOverlay.visible .clear-hero {animation:victory-arrive .65s ease-out both;}
+#clearOverlay .reward-art::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07170dd9,transparent 24%,transparent 80%,#07170d26);pointer-events:none;}
+#clearOverlay .reward-rays {position:absolute;inset:-35%;z-index:1;pointer-events:none;background:repeating-conic-gradient(from 12deg,#ffe5a24d 0deg 8deg,transparent 8deg 24deg);mask-image:radial-gradient(ellipse,#000 3%,transparent 60%);opacity:0;}
+#clearOverlay.visible .reward-rays {animation:victory-rays 3s ease-out both;}
+#clearOverlay .victory-emblem {position:absolute;z-index:3;left:50%;top:50%;width:min(94%,720px);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:8px;pointer-events:none;}
+#clearOverlay .victory-emblem::before {content:"";position:absolute;inset:-32px -7px;z-index:-1;background:radial-gradient(ellipse,#1d160ad9 0%,#17130980 44%,transparent 73%);pointer-events:none;}
+#clearOverlay .victory-line {width:88%;height:2px;background:linear-gradient(90deg,transparent,#b98126 20%,#fff0a0 50%,#b98126 80%,transparent);box-shadow:0 0 10px #f2c65c88;}
+#clearOverlay .victory-line::after {content:"";display:block;width:9px;height:9px;margin:-4px auto 0;background:linear-gradient(135deg,#ffefb5,#d79d37);transform:rotate(45deg);box-shadow:0 0 8px #ffd56e;}
+#clearOverlay .clear-title {margin:0;color:#ffe6a0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,8.5vw,69px);line-height:1.08;letter-spacing:.025em;font-weight:900;font-style:italic;white-space:nowrap;text-shadow:0 2px #8b551a,0 4px #3d260e,1px 0 #43270e,-1px 0 #43270e,0 0 15px #ffc75f;filter:drop-shadow(0 5px 7px #0009);}
+@supports (-webkit-background-clip:text) {
+ #clearOverlay .clear-title {background:linear-gradient(180deg,#fffbe1 5%,#ffedaa 36%,#dca43e 59%,#fff0ad 83%,#b87a24 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #714919) drop-shadow(0 3px 2px #211306) drop-shadow(0 0 8px #e8b64c);}
 }
-@media (prefers-reduced-motion:reduce) {#clearOverlay *,#clearOverlay *::before,#clearOverlay *::after {animation:none!important;} #clearOverlay .reward-confetti {display:none;}}
+#clearOverlay.visible .victory-emblem {animation:victory-emblem .68s .14s cubic-bezier(.18,.8,.28,1.1) both;}
+#clearOverlay .clear-start-btn {position:absolute;z-index:4;left:50%;bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px));transform:translateX(-50%);width:min(78%,300px);max-width:none;padding:12px 16px;border-radius:12px;background:linear-gradient(165deg,#fff2bd,#e3b451 48%,#b07724);border:2px solid #ffe5a0;color:#30200b;text-shadow:0 1px #fff3c3;box-shadow:0 4px #68441c,0 5px 18px #0008;font-size:clamp(16px,4.5vw,20px);line-height:1.15;}
+#clearOverlay .clear-start-btn:active {transform:translate(-50%,2px);}
+#clearOverlay.visible .clear-start-btn {animation:victory-button .25s .75s both;}
+#clearOverlay .reward-confetti {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;}
+#clearOverlay .reward-confetti i {position:absolute;top:-18px;left:var(--x);width:var(--w);height:calc(var(--w)*1.6);background:var(--c);border-radius:1px;opacity:0;}
+#clearOverlay.visible .reward-confetti i {animation:victory-fall var(--t) var(--delay) ease-in both;}
+#clearOverlay.is-evolved .reward-rays {background:repeating-conic-gradient(from 12deg,#ffdd7eaa 0deg 9deg,transparent 9deg 22deg);}
+#clearOverlay.is-evolved .clear-title {font-size:clamp(36px,10vw,78px);}
+#clearOverlay.is-evolved.visible .clear-hero {animation:victory-evolve .85s ease-out both;}
+@keyframes victory-arrive {from{transform:scale(1.045);opacity:.5}to{transform:scale(1);opacity:1}}
+@keyframes victory-evolve {0%{opacity:.2;transform:scale(.92);filter:brightness(1.5)}70%{opacity:1;transform:scale(1.02);filter:brightness(1.1)}100%{opacity:1;transform:scale(1);filter:none}}
+@keyframes victory-rays {0%{opacity:0;transform:rotate(0deg)}22%{opacity:.8}100%{opacity:0;transform:rotate(36deg)}}
+@keyframes victory-emblem {from{opacity:0;transform:translate(-50%,-50%) scale(1.32)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes victory-button {from{opacity:0}to{opacity:1}}
+@keyframes victory-fall {0%{opacity:0;transform:translateY(0) rotate(0deg)}10%{opacity:.9}85%{opacity:.8}100%{opacity:0;transform:translateY(105dvh) rotate(480deg)}}
+@media (orientation:landscape) and (max-height:500px) {#clearOverlay .victory-emblem {width:min(86%,610px);}#clearOverlay .clear-title {font-size:clamp(32px,8vw,54px);}#clearOverlay .clear-start-btn {bottom:max(10px,env(safe-area-inset-bottom));padding:9px 14px;font-size:16px;}#clearOverlay.is-evolved .clear-title {font-size:clamp(35px,9vw,60px);}}
+@media (prefers-reduced-motion:reduce) {#clearOverlay *,#clearOverlay *::before,#clearOverlay *::after {animation:none!important;}#clearOverlay .reward-confetti {display:none;}}
 
 </style>
 </head>
@@ -1285,26 +1276,19 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
     </main>
   </div>
 
-  <div class="clear-overlay" id="clearOverlay" role="dialog" aria-modal="true" aria-label="ゲーム結果">
-    <div class="reward-confetti" aria-hidden="true"></div>
+  <div class="clear-overlay" id="clearOverlay" role="dialog" aria-modal="true" aria-label="クエストクリア">
     <div class="clear-card">
-      <div class="reward-kicker" id="reward-kicker">QUEST CLEAR</div>
-      <div class="clear-title" id="reward-title">やったー！</div>
-      <div class="reward-subtitle" id="reward-subtitle">きょうの ぼうけん クリア！</div>
       <div class="reward-art">
+        <img alt="モンスター" class="clear-hero">
         <div class="reward-rays" aria-hidden="true"></div>
-        <img alt="モンスターカード" class="clear-hero">
-        <div class="clear-stars" id="clear-stars" aria-hidden="true">★ ★ ★</div>
       </div>
-      <div class="reward-evolution" id="reward-evolution" hidden></div>
-      <div class="reward-stats" id="clearTime">
-        <div class="reward-stat"><span>さいしょから<br>よめた！</span><strong id="reward-first">0<small>もん</small></strong></div>
-        <div class="reward-stat"><span>れんしゅうして<br>よめた！</span><strong id="reward-practice">0<small>もん</small></strong></div>
-        <div class="reward-stat"><span>あたらしい<br>かんじゲット！</span><strong id="reward-new">0<small>字</small></strong></div>
+      <div class="reward-confetti" aria-hidden="true"></div>
+      <div class="victory-emblem" aria-live="polite">
+        <div class="victory-line" aria-hidden="true"></div>
+        <div class="clear-title" id="reward-title">QUEST CLEAR!</div>
+        <div class="victory-line" aria-hidden="true"></div>
       </div>
-      <div class="result-detail" id="result-detail" aria-live="polite"></div>
       <button class="clear-start-btn" id="restartBtn">ホームにもどる</button>
-      <button class="result-home" id="result-home">ホームにもどる</button>
     </div>
   </div>
 
@@ -1553,6 +1537,7 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
     const img = document.querySelector('.clear-hero');
     if (img.getAttribute('src') !== art) img.setAttribute('src', art);
     img.alt = growthName(g);
+    $('clearOverlay').style.setProperty('--victory-art', `url("${art}")`);
   }
 
   function shuffle(array) {
@@ -2029,28 +2014,10 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
     const moreToday = pending().length > 0;
     const overlay = $('clearOverlay');
     overlay.classList.toggle('is-evolved', Boolean(evolved));
-    $('reward-kicker').textContent = evolved ? 'EVOLUTION' : 'QUEST CLEAR';
-    $('reward-title').textContent = evolved ? 'しんか！！' : 'やったー！';
-    $('reward-subtitle').textContent = evolved ? 'モンスターが つよくなった！'
-      : moreToday ? 'ぼうけん クリア！' : 'きょうの ぼうけん クリア！';
-    $('clear-stars').textContent = '★ ★ ★';
-    $('reward-evolution').hidden = !evolved;
-    $('reward-evolution').textContent = evolved ? (g.form === 4 ? 'スペシャル形態に なった！' : g.grade !== before.grade ? 'あたらしい モンスター！' : '第' + g.form + '形態に なった！') : '';
-
-    // Count each initial question once. Same-day retests stay in the saved log.
-    const original = data.records[0].entries.filter(x => !x.repeat);
-    const first = original.filter(x => x.firstTry).length;
-    const fresh = new Set(original.filter(x => x.kind === 'new').map(x => x.id)).size;
-    $('reward-first').innerHTML = first + '<small>もん</small>';
-    $('reward-practice').innerHTML = (original.length - first) + '<small>もん</small>';
-    $('reward-new').innerHTML = fresh + '<small>字</small>';
-    $('result-detail').textContent = evolved ? 'がんばったね！ すごい パワーアップ！'
-      : original.length > 0 && first === original.length ? 'すごい！ さいしょから ぜんぶ よめたね！'
-      : 'れんしゅうして よめたね！ だいせいこう！';
-    $('result-detail').style.display = 'block';
+    $('reward-title').textContent = evolved ? 'EVOLUTION!' : 'QUEST CLEAR!';
+    overlay.setAttribute('aria-label', evolved ? 'モンスターが進化しました' : 'クエストクリア');
     $('restartBtn').textContent = moreToday ? 'つぎへ！' : 'ホームにもどる';
     $('restartBtn').dataset.more = moreToday ? '1' : '0';
-    $('result-home').hidden = !moreToday;
 
     const confetti = overlay.querySelector('.reward-confetti');
     confetti.replaceChildren();
@@ -2151,12 +2118,6 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
     $('clearOverlay').classList.remove('visible');
     if ($('restartBtn').dataset.more === '1') start();
     else { stopEffects(); showPage('home'); }
-  };
-
-  $('result-home').onclick = () => {
-    $('clearOverlay').classList.remove('visible');
-    stopEffects();
-    showPage('home');
   };
 
   $('home-select-level').onclick =
