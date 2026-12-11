@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>漢字ハンター</title>
+  <style>
+
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap");
+
+/* 漢字ハンター */
+
+:root {
+  --bg: #10271e;
+  --ink: #28472b;
+  --text: #33251a;
+  --muted: #786747;
+  --accent: #12774f;
+  --accent-deep: #0c4b35;
+  --accent-soft: #ccead8;
+  --border: #896022;
+  --card-bg: #fff2d8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Nunito", system-ui, -apple-system,
+    "Noto Sans JP", sans-serif;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+button, [role="button"] {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ===== 背景 ===== */
+
+body.is-home,
+body.is-game {
+  background-color: #10271e;
+  background-image: var(--quiz-art, none);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+}
+
+body.is-levels,
+body.is-records,
+body.is-settings,
+body.is-mistakes {
+  background: #10271e;
+}
+
+/* ===== ヘッダー・ロゴ ===== */
+
+.top-ui {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.logo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.header-logo {
+  width: min(74vw, 330px);
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.18));
+}
+
+/* ===== ハンバーガーメニュー ===== */
+
+.hamburger-btn {
+  position: fixed;
+  top: 10px;
+  right: 16px;
+  z-index: 999;
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hamburger-btn span {
+  width: 100%;
+  height: 3px;
+  background: #896022;
+  border-radius: 999px;
+}
+
+.overlay-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: none;
+  justify-content: flex-end;
+  align-items: flex-start;
+  background: rgba(0,0,0,.45);
+}
+
+.overlay-menu.open {
+  display: flex;
+}
+
+.overlay-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 170px;
+  margin: 54px 12px 0 0;
+  padding: 10px 14px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+
+.overlay-item {
+  padding: 8px 4px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.overlay-item + .overlay-item {
+  border-top: 1px solid #e4d2a1;
+}
+
+/* ===== ホーム画面 ===== */
+
+.app-shell {
+  min-height: 100vh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 1px 12px 32px;
+  color: var(--ink);
+}
+
+.main-area {
+  margin-top: 2px;
+}
+
+.hero-card-row {
+  display: grid;
+  grid-template-columns: 1.05fr 1.55fr;
+  align-items: end;
+  column-gap: 2px;
+  margin: 0 4px;
+}
+
+/* ===== カテゴリカード ===== */
+
+.mission-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 20px 20px;
+  background: #fff;
+  border-radius: 28px;
+  color: var(--ink);
+  box-shadow: 0 10px 26px rgba(0,0,0,.18);
+}
+
+.card-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.card-lv {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.lv-label {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.lv-num {
+  font-size: 35px;
+  font-weight: 900;
+  color: var(--accent);
+}
+
+.card-next {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-deep);
+  text-align: right;
+}
+
+.card-count {
+  width: 100%;
+  margin: 8px 0 18px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--accent-deep);
+  letter-spacing: .02em;
+}
+
+#home-select-level {
+  cursor: pointer;
+}
+
+#home-select-level::after {
+  content: "⌄";
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+#home-next {
+  max-width: 110px;
+  line-height: 1.4;
+}
+
+/* ===== STARTボタン ===== */
+
+.start-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 60px;
+  position: relative;
+  padding: 0 12px;
+  border: 3px solid var(--border);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  box-shadow: 0 4px 0 var(--border);
+  transition: transform .08s, box-shadow .08s;
+}
+
+.start-btn-sub {
+  max-width: 260px;
+}
+
+.start-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.start-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff6a7;
+  color: var(--accent-deep);
+  font-size: 15px;
+}
+
+.start-text {
+  transform: translateY(1px);
+}
+
+/* ===== 共通画面 ===== */
+
+#calc-shell {
+  min-height: calc(100vh - 10px);
+  padding: 38px 10px 30px;
+  background: transparent;
+}
+
+#calc-main {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 14px;
+  color: #28472b;
+}
+
+.card {
+  padding: 20px;
+  margin-top: 4px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 16px rgba(15,23,42,.08);
+}
+
+.page-title {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: .16em;
+  color: var(--accent);
+}
+
+.help {
+  margin: 6px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.btn:active {
+  transform: scale(.98);
+}
+
+.btn:disabled {
+  opacity: .5;
+  pointer-events: none;
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: #fff;
+}
+
+.danger-btn {
+  color: #b3126d;
+}
+
+/* ===== レベル選択画面 ===== */
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.level-pick {
+  min-width: 0;
+  padding: 15px 10px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: #fff6e0;
+  box-shadow: 0 3px 0 var(--border);
+  text-align: left;
+}
+
+.level-pick.selected {
+  background: #d6eddd;
+  border: 3px solid var(--accent);
+}
+
+.level-pick strong {
+  display: block;
+  color: var(--accent);
+  font-size: 24px;
+}
+
+.level-pick span {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.level-pick small {
+  display: block;
+  color: var(--muted);
+}
+
+.start-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 17px;
+}
+
+/* ===== ゲーム画面 ===== */
+
+body.is-game .top-ui {
+  height: 0;
+  padding: 0;
+}
+
+body.is-game .logo-wrap {
+  display: none;
+}
+
+body.is-game #calc-shell {
+  padding: 0;
+  min-height: 100dvh;
+  background: transparent;
+}
+
+body.is-game #calc-main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.game-scene {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 68px 12px max(20px, env(safe-area-inset-bottom));
+}
+
+.game-info {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  left: 15px;
+  right: 70px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff1bd;
+  font-size: 18px;
+  font-weight: 1000;
+  text-shadow: 1px 1px rgba(255,255,255,.75);
+}
+
+.game-inner {
+  width: min(100%, 430px);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 19px;
+}
+
+/* ===== 縦長の文字カード ===== */
+
+.letter-card {
+  width: min(82vw, 340px);
+  height: clamp(420px, 63dvh, 560px);
+  min-height: 420px;
+  padding: 28px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  overflow: hidden;
+  border: 5px solid var(--border);
+  border-radius: 25px;
+  background: #fff7e7;
+  box-shadow:
+    0 8px 0 var(--border),
+    0 14px 24px rgba(0,0,0,.25);
+}
+
+.letter {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  max-height: 100%;
+  flex: 0 1 auto;
+  color: #2e2618;
+  font-family: system-ui,
+    "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", sans-serif;
+  font-size: clamp(72px, 24vw, 132px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: .04em;
+  text-align: center;
+}
+
+.letter.long {
+  font-size: clamp(42px, 13vw, 72px);
+}
+
+.letter.very-long {
+  font-size: clamp(28px, 9vw, 48px);
+}
+
+
+
+/* ===== ○ × ボタン ===== */
+
+.game-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  width: 100%;
+}
+
+.judge-btn {
+  min-height: 100px;
+  border: 4px solid var(--border);
+  border-radius: 22px;
+  background: white;
+  color: var(--ink);
+  font-size: 75px;
+  line-height: 1;
+  font-weight: 1000;
+  box-shadow: 0 6px 0 var(--border);
+}
+
+.judge-yes {
+  background: #ccead8;
+  color: #085936;
+}
+
+.judge-no {
+  background: #f6ded3;
+  color: #8b2926;
+}
+
+.judge-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--border);
+}
+
+.judge-btn:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+/* ===== タイマー ===== */
+
+
+
+
+.live-clock {
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.7);
+  color: var(--accent-deep);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.game-foot {
+  min-height: 0;
+  color: transparent;
+}
+
+/* ===== Settings ===== */
+
+#page-logs,
+#page-edit,
+#page-wrong,
+#page-levels {
+  margin-bottom: 24px;
+}
+
+.settings-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 17px;
+  padding: 16px;
+  border: 2px solid #dbc48e;
+  border-radius: 16px;
+  background: #fffdfd;
+}
+
+.settings-block label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.settings-block h3 {
+  margin: 0 0 7px;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.settings-block input:not([type=checkbox]):not([type=range]),
+.settings-block textarea,
+.settings-block select {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #c6b17c;
+  border-radius: 10px;
+  background: #fff;
+  color: #28472b;
+  font-size: 16px;
+}
+
+.settings-block textarea {
+  min-height: 190px;
+  line-height: 1.65;
+}
+
+.settings-block input[type=range] {
+  width: 100%;
+}
+
+.settings-block .checkline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.settings-block input[type=checkbox] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+.settings-block .btn {
+  margin: 3px 0;
+  border-radius: 14px;
+}
+
+.tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.thresholds {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 7px;
+}
+
+.thresholds label {
+  font-size: 12px;
+}
+
+.thresholds input {
+  font-size: 14px !important;
+}
+
+/* ===== Records / Mistakes ===== */
+
+.record-card,
+.mistake-row {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 2px solid #decc9d;
+  border-radius: 15px;
+  background: #fffefa;
+}
+
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.record-head strong {
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.record-meta {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.record-detail {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e7d8b2;
+}
+
+.record-q {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0;
+  border-bottom: 1px solid #f4e8ca;
+  font-size: 14px;
+}
+
+.record-q strong {
+  font-size: 19px;
+}
+
+.record-q button {
+  padding: 5px 10px;
+  border: 1px solid #b99a58;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.mistake-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.mistake-row .char {
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.smallnote {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ===== CLEAR画面 ===== */
+
+.clear-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  background: rgba(0,0,0,.5);
+  pointer-events: none;
+}
+
+.clear-overlay.visible {
+  display: flex;
+  pointer-events: auto;
+}
+
+.clear-card {
+  position: relative;
+  width: min(420px, 90vw);
+  padding: 115px 24px 28px;
+  border-radius: 28px;
+  background: var(--card-bg);
+  box-shadow: 0 18px 32px rgba(0,0,0,.4);
+  text-align: center;
+}
+
+.clear-hero {
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  height: 160px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+#clear-stars {
+  margin: 12px 0 0;
+  color: #f3c65b;
+  font-size: 54px;
+  letter-spacing: -4px;
+  text-shadow: 0 3px #805820;
+}
+
+.clear-title {
+  margin-bottom: 8px;
+  color: var(--accent-deep);
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: .18em;
+}
+
+.clear-time {
+  margin-bottom: 18px;
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.result-detail {
+  margin: 12px 0;
+  color: #5e492b;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.8;
+}
+
+.clear-start-btn {
+  display: inline-block;
+  padding: 10px 40px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  box-shadow: 0 6px 0 var(--accent-deep);
+}
+
+.clear-start-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 var(--accent-deep);
+}
+
+.result-home {
+  display: block;
+  margin: 10px auto 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
+  text-decoration: underline;
+}
+
+/* ===== 一時停止 ===== */
+
+.pause-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: rgba(0,0,0,.7);
+}
+
+.pause-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  width: min(380px, 100%);
+  padding: 30px;
+  border-radius: 18px;
+  background: #fff2d8;
+  text-align: center;
+}
+
+.pause-panel h2 {
+  margin: 0;
+  color: var(--ink);
+}
+
+.pause-panel .start-btn {
+  max-width: 230px;
+}
+
+/* ===== スマホサイズ調整 ===== */
+
+@media (max-width: 480px) {
+  .clear-card {
+    padding: 90px 18px 24px;
+  }
+
+  .clear-hero {
+    height: 125px;
+    top: -13%;
+  }
+
+  .clear-time {
+    font-size: 28px;
+  }
+
+  .clear-start-btn {
+    width: 100%;
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-shell {
+    padding: 1px 8px 20px;
+  }
+
+  .hero-card-row {
+    grid-template-columns: 1fr 1.46fr;
+    column-gap: 0;
+  }
+
+  .mission-card {
+    padding: 16px 16px 18px;
+  }
+
+  .start-btn {
+    height: 58px;
+    font-size: 18px;
+  }
+
+  .game-scene {
+    padding-bottom: 25px;
+  }
+
+  .game-info {
+    font-size: 16px;
+  }
+
+  .card-count {
+    font-size: 22px;
+  }
+
+  .header-logo {
+    width: min(82vw, 300px);
+  }
+}
+
+@media (max-height: 760px) {
+  .letter-card {
+    width: min(80vw, 300px);
+    height: clamp(360px, 56dvh, 470px);
+    min-height: 360px;
+  }
+
+  .letter {
+    font-size: clamp(70px, 17vh, 104px);
+  }
+
+  .letter.long {
+    font-size: clamp(34px, 9vh, 58px);
+  }
+
+  .letter.very-long {
+    font-size: clamp(23px, 6vh, 40px);
+  }
+}
+
+/* ===== ○×回答時の画面ズレ防止 ===== */
+
+/* ボタンを消してもスペースを維持 */
+body.is-game #game-buttons.hidden {
+  display: grid !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ボタンの高さを固定 */
+body.is-game .game-buttons {
+  min-height: 100px;
+}
+
+/* ゲーム画面の高さを安定させる */
+body.is-game .game-scene {
+  min-height: 100dvh;
+}
+
+/* ○×を消してもスペースを維持してズレ防止 */
+body.is-game #game-buttons.hidden {
+  display: grid !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body.is-game .game-buttons {
+  min-height: 100px;
+}
+/* Monster growth: existing character is a placeholder until assets are configured. */
+.growth-status { width:100%; display:grid; gap:4px; margin:0 0 14px; text-align:center; font-size:12px; font-weight:700; color:var(--accent-deep); }
+.growth-status strong { font-size:15px; }
+.growth-status progress { width:100%; height:10px; accent-color:var(--accent); }
+#mistakes-list h3 { margin:16px 0 8px; }
+
+/* ===== Kanji Hunter: card-style home and interactive gold / emerald UI ===== */
+:root { --gold:#e8bc59; --gold-dark:#76501d; --cream:#fff1d1; --green-dark:#063d2c; }
+body {background:#12291e;}
+body.is-home {display:grid;place-items:center;min-height:100dvh;background:#0a1d17;background-image:none;overflow-x:hidden;}
+body.is-home .top-ui {height:0;padding:0;position:absolute;inset:0 auto auto 0;}
+body.is-home .logo-wrap {display:none;}
+.header-logo {width:auto;font-size:clamp(22px,6vw,32px);font-weight:1000;letter-spacing:.06em;color:#ffe3a0;text-shadow:0 2px 1px #221508,0 0 12px #b57b28;}
+body.is-home #home-shell {position:relative;container-type:inline-size;isolation:isolate;width:min(100vw,56.25dvh);max-width:none;min-height:0;aspect-ratio:9/16;padding:0;margin:0;background-image:var(--home-art, var(--quiz-art));background-size:100% 100%;background-position:center;background-repeat:no-repeat;box-shadow:0 0 36px #0009;}
+body.is-home .main-area {position:absolute;inset:0;margin:0;}
+body.is-home .hero-card-row {position:absolute;inset:auto 6% 4.6% 6%;display:flex;flex-direction:column;align-items:center;gap:1.8cqw;margin:0;}
+body.is-home .mission-card {width:100%;padding:1.7cqw 3cqw 1.6cqw;gap:.6cqw;position:relative;border:2px solid #865322;border-radius:4cqw;background:radial-gradient(ellipse at center,#fff9e9 0%,#f7e2b7 65%,#d4a768 100%);box-shadow:0 0 0 2px #ffe5a2,0 0 0 4px #8c5b24,0 5px 9px #000a,inset 0 0 0 2px #c69b52;color:#39261a;}
+body.is-home .card-header {order:1;margin:0;align-items:center;gap:1cqw;border-bottom:1px solid #bc9555;padding-bottom:.6cqw;}
+body.is-home .card-lv {background:linear-gradient(#156d48,#063b2a);border:1px solid #d8ab53;border-radius:2cqw;padding:0 2cqw;gap:.9cqw;box-shadow:inset 0 0 0 1px #ffffb955;color:#ffe3a0;}
+body.is-home .lv-label,body.is-home .lv-num {color:#ffe4a5;text-shadow:0 1px #000;}
+body.is-home .lv-label {font-size:3.5cqw;} body.is-home .lv-num {font-size:5.5cqw;}
+body.is-home #home-next {font-size:3.5cqw;max-width:none;color:#5f311a;}
+body.is-home #home-select-level::after {display:none;}
+body.is-home .card-count {order:2;margin:0;font-size:4.8cqw;line-height:1.15;color:#402b17;}
+body.is-home .growth-status {order:3;display:grid;grid-template-columns:1fr auto;gap:.35cqw 1cqw;margin:0;color:#244a34;font-size:2.9cqw;line-height:1.2;align-items:center;}
+body.is-home .growth-status strong {font-size:3.2cqw;text-align:left;} body.is-home #growth-count {text-align:right;}
+body.is-home #growth-bar {grid-column:1/-1;width:100%;height:1.4cqw;accent-color:#117d50;border:0;}
+body.is-home #growth-next {grid-column:1/-1;text-align:center;font-size:3.2cqw;font-weight:900;}
+.start-btn,.clear-start-btn,.primary-btn {background:linear-gradient(150deg,#0e392b 0%,#178a57 24%,#075039 50%,#0d7650 72%,#042c21 100%);border:3px solid #d6a74a;border-radius:14px;color:#fff0b5;box-shadow:0 0 0 1px #6d4318,0 4px 0 #583b13,inset 0 0 0 1px #fff1b5;text-shadow:0 2px 2px #062b1d;font-weight:900;}
+body.is-home #btn-start {height:12.5cqw;width:86%;font-family:Georgia,'Times New Roman',serif;font-size:8cqw;letter-spacing:.06em;line-height:1;gap:2cqw;border-radius:5cqw;border-width:3px;box-shadow:0 0 0 2px #79501b,0 0 0 3px #f4ce75,0 5px 10px #000b,inset 0 0 0 2px #ffe2a0,inset 0 0 16px #b7ff9d35;}
+.start-icon {color:#ffe1a1;background:transparent;border:1px solid #c5a04f;box-shadow:inset 0 0 8px #eac26b45;}
+body.is-home .start-icon {width:7cqw;height:7cqw;font-size:5cqw;}
+.start-btn:disabled {filter:saturate(.4);opacity:.75;cursor:default;}
+.hamburger-btn {top:max(12px,env(safe-area-inset-top));right:14px;width:44px;height:44px;padding:9px 8px;border:2px solid #e2b85b;border-radius:12px;background:linear-gradient(#167e56,#063c2c);box-shadow:0 0 0 1px #533510,inset 0 0 0 1px #f3d590,0 3px 6px #0008;}
+.hamburger-btn span {height:4px;background:#ffe4a0;box-shadow:0 1px 2px #1a160d;}
+body.is-home .hamburger-btn {position:fixed;right:max(12px,calc((100vw - min(100vw,56.25dvh))/2 + 12px));top:max(12px,calc((100dvh - min(177.7778vw,100dvh))/2 + 12px));}
+.overlay-inner {background:#fff1d2;border:2px solid #d8ae53;margin-top:67px;}
+body.is-game {background-image:linear-gradient(#0c261e55,#0c261e99),var(--quiz-art);background-size:cover;background-position:center;}
+.game-info {color:#ffefc0;text-shadow:0 1px 3px #172214,0 2px 4px #000;}
+.letter-card {background:radial-gradient(ellipse,#fffdf2,#f9ebcc);border:4px solid #c89b49;box-shadow:0 0 0 2px #63421d,0 8px 18px #0009,inset 0 0 0 2px #e9cc90;border-radius:16px;}
+.judge-yes {background:linear-gradient(#177b50,#06462f);color:#fff0bd;border-color:#dcb564;text-shadow:0 1px 2px #000;}
+.judge-no {background:linear-gradient(#984938,#6d221e);color:#fff0d5;border-color:#dcb564;text-shadow:0 1px 2px #000;}
+body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:linear-gradient(#0c2a1ce8,#12291eea),var(--quiz-art);background-size:cover;background-attachment:fixed;}
+.card,.pause-panel,.clear-card {background:#fff2d7;border:2px solid #d8ab55;box-shadow:0 0 0 1px #775422,0 8px 22px #0006;}
+.clear-card {padding:16px 20px 20px;max-height:94dvh;overflow:auto;}
+.clear-hero {position:static;display:block;width:auto;height:min(32dvh,245px);max-width:100%;margin:0 auto;transform:none;object-fit:contain;border-radius:6px;}
+.clear-start-btn {padding:10px 25px;}
+@media (max-height:640px) {body.is-home .hamburger-btn {width:36px;height:36px;padding:7px;}.clear-hero {height:23dvh;}}
+
+</style>
+</head>
+<body>
+  <header class="top-ui">
+    <div class="logo-wrap"><span class="header-logo">漢字ハンター</span></div>
+
+    <button class="hamburger-btn" aria-label="メニュー">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <nav id="nav-menu" class="overlay-menu" aria-hidden="true">
+    <div class="overlay-inner">
+      <button class="overlay-item" data-target="#home">Home</button>
+      <button class="overlay-item" data-target="#logs">Records</button>
+      <button class="overlay-item" data-target="#wrong">Mistakes</button>
+      <button class="overlay-item" data-target="#edit">Settings</button>
+    </div>
+  </nav>
+
+  <div id="home-shell" class="app-shell">
+    <main class="main-area">
+      <div class="hero-card-row">
+        <section class="mission-card">
+          <div class="card-header" id="home-select-level" role="button" tabindex="0" aria-label="レベルをえらぶ">
+            <div class="card-lv">
+              <span class="lv-label">Lv.</span>
+              <span class="lv-num" id="home-lv">1</span>
+            </div>
+            <div class="card-next" id="home-next">えらぶ</div>
+          </div>
+
+          <div class="card-count" id="home-count">かんじ 一</div>
+          <div class="growth-status" aria-live="polite">
+            <strong id="growth-name"></strong>
+            <span id="growth-count"></span>
+            <progress id="growth-bar" value="0" max="80"></progress>
+            <span id="growth-next"></span>
+          </div>
+
+        </section>
+          <button class="start-btn" id="btn-start">
+            <span class="start-icon" aria-hidden="true">◆</span>
+            <span class="start-text">START</span>
+          </button>
+      </div>
+    </main>
+  </div>
+
+  <div id="calc-shell" class="hidden">
+    <main id="calc-main">
+      <section id="page-levels" class="card hidden">
+        <h2 class="page-title">LEVELS</h2>
+        <p class="help">あそびたいレベルをえらんでね</p>
+        <div id="level-grid" class="level-grid"></div>
+        <div class="start-wrap">
+          <button id="btn-start-level" class="start-btn start-btn-sub">
+            <span class="start-icon" aria-hidden="true">◆</span>
+            <span class="start-text">START</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="page-quiz" class="game-scene hidden" aria-live="off">
+        <div class="game-info">
+          <span id="remaining">のこり 7もん</span>
+          <span id="game-level">Lv.1</span>
+        </div>
+
+        <div class="game-inner">
+          <div class="letter-card" id="letter-card">
+            <div class="letter" id="letter">一</div>
+          </div>
+
+          <div class="game-buttons" id="game-buttons">
+            <button type="button" class="judge-btn judge-no" id="btn-no" aria-label="ばつ、よめなかった">×</button>
+            <button type="button" class="judge-btn judge-yes" id="btn-yes" aria-label="まる、よめた">○</button>
+          </div>
+
+          <div class="live-clock hidden" id="live-clock">0.00秒</div>
+        </div>
+
+        <div class="game-foot"></div>
+      </section>
+
+      <section id="page-finish" class="card hidden" aria-hidden="true"></section>
+
+      <section id="page-logs" class="card hidden">
+        <h2 class="page-title">RECORDS</h2>
+        <div id="summary-records"></div>
+        <div id="records-list"></div>
+        <div class="row tool-row">
+          <button id="export-json" class="btn">記録を保存</button>
+          <button id="import-json" class="btn">記録を読み込む</button>
+          <input type="file" accept=".json,application/json" id="import-file" hidden>
+        </div>
+      </section>
+
+      <section id="page-wrong" class="card hidden">
+        <h2 class="page-title">MISTAKES</h2>
+        <div id="mistakes-list"></div>
+        <div class="start-wrap">
+          <button id="start-review" class="start-btn start-btn-sub">
+            <span class="start-icon" aria-hidden="true">◆</span>
+            <span class="start-text">ふくしゅう START</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="page-edit" class="card hidden">
+        <h2 class="page-title">SETTINGS</h2>
+
+        <div class="settings-block">
+          <label for="edit-level">レベル</label>
+          <select id="edit-level"></select>
+
+          <label for="edit-name">レベル名</label>
+          <input id="edit-name" type="text" maxlength="40">
+
+          <label for="edit-cat">カテゴリー</label>
+          <select id="edit-cat">
+            <option value="katakana">カタカナ</option>
+            <option value="kanji">漢字</option>
+            <option value="mixed">まぜる</option>
+          </select>
+
+          <label for="edit-count">出題数</label>
+          <input id="edit-count" type="number" min="1" max="100" value="7">
+
+          <label for="edit-questions">出題カード（1行につき「表示文字,読み」）</label>
+          <textarea id="edit-questions" rows="9" spellcheck="false" placeholder="山,やま&#10;川,かわ"></textarea>
+
+          <p class="help">漢字や言葉は読み方を指定してね。ゲーム中は読み仮名は見せません。</p>
+
+          <label for="edit-order">出題順</label>
+          <select id="edit-order">
+            <option value="random">ランダム</option>
+            <option value="fixed">上から順番</option>
+          </select>
+
+          <button class="btn primary-btn" id="save-level">このレベルを保存</button>
+          <button class="btn" id="reset-level">このレベルを初期化</button>
+
+          <div class="row tool-row">
+            <button id="add-level" class="btn">＋ レベルを追加</button>
+            <button id="delete-level" class="btn danger-btn">レベル削除</button>
+          </div>
+        </div>
+
+        <div class="settings-block">
+          <h3>BGM・タイマー</h3>
+          <label for="kanji-volume">BGM音量</label>
+          <input type="range" id="kanji-volume" min="0" max="1" step="0.01" value="0.2">
+          <label class="checkline"><input id="show-timer" type="checkbox"> ゲーム中にタイマーを表示</label>
+        </div>
+
+        <div class="settings-block">
+          <h3>星評価・ゆっくり文字</h3>
+          <p class="help">★3は全問正解が必要です。平均タイムの基準はレベルごとに設定します。</p>
+
+          <div class="thresholds">
+            <label>★3 上限（秒）<input type="number" id="star3" step="0.1" min="0.1" value="2.5"></label>
+            <label>★2 上限（秒）<input type="number" id="star2" step="0.1" min="0.1" value="4"></label>
+            <label>★1 上限（秒）<input type="number" id="star1" step="0.1" min="0.1" value="6"></label>
+          </div>
+
+          <button class="btn primary-btn" id="save-thresholds">評価基準を保存</button>
+
+          <label for="slow-sec">ゆっくり判定の目安（直近3回の中央値・秒）</label>
+          <input type="number" id="slow-sec" min="0.1" step="0.1" value="3.5">
+        </div>
+
+        <div class="settings-block">
+          <h3>データ管理</h3>
+          <button class="btn danger-btn" id="clear-records">すべての記録を削除</button>
+          <p class="help">このアプリの学習記録を削除します。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="clear-overlay" id="clearOverlay" role="dialog" aria-modal="true" aria-label="ゲーム結果">
+    <div class="clear-card">
+      <img alt="モンスターカード" class="clear-hero">
+      <div class="clear-stars" id="clear-stars">★ ★ ★</div>
+      <div class="clear-title">CLEAR!</div>
+      <div class="clear-time" id="clearTime">00秒00</div>
+      <div class="result-detail" id="result-detail"></div>
+      <button class="clear-start-btn" id="restartBtn">もういっかい！</button>
+      <button class="result-home" id="result-home">HOME</button>
+    </div>
+  </div>
+
+  <div class="pause-cover hidden" id="pause-cover">
+    <div class="pause-panel">
+      <h2>いちじていし</h2>
+      <p>つづきから あそべるよ</p>
+      <button class="start-btn" id="resume-btn">つづける ▶</button>
+      <button class="btn" id="quit-btn">HOMEへ</button>
+    </div>
+  </div>
+
+  <script>
+
+/* 漢字ハンター
+   CodePenのJS欄を全置換
+   ひらがな版とは別に保存
+*/
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+
+  const esc = s => String(s ?? '').replace(
+    /[&<>"']/g,
+    c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c])
+  );
+
+  const KEY = 'kanji_hunter_v4';
+  const DAILY_NEW_LIMIT = 5;
+  const TARGET_DAILY_TOTAL = 15;
+  const REVIEW_DAYS = [[1, 'd1'], [7, 'd7'], [30, 'd30'], [90, 'd90']];
+  const CARD_ART = ["https://i.postimg.cc/ZYMcz5wc/CA88764E-5C2B-4D45-AC2B-1D23839522A6.png", "https://i.postimg.cc/N09g1X4X/7E7B7690-EC96-4921-90EA-784F3B57A1EF.png", "https://i.postimg.cc/4d5P1WXs/F49A1DA2-FE1C-4919-B456-802F57D193FB.png", "https://i.postimg.cc/Jh75zbNV/0E680586-0DA7-4EC2-9C3E-43C0E61D376C.png"];
+  const QUIZ_ART = '';
+  const MONSTERS = [{ total: 80, thresholds: [25, 50, 80], images: CARD_ART }];
+  document.documentElement.style.setProperty('--quiz-art', 'none');
+  const BGM = 'https://peritune.com/music/Peritune_Sword_Flash.mp3';
+
+  // 小1全80字：漢字・代表読み・送り仮名・例文（{ }内はふりがな）
+  const KANJI = [
+    ["一", "いち", "", "一{いち}月{がつ}一日{ついたち}／たいは一{いっ}ぴき／おもちは一{ひと}つ"],
+    ["二", "に", "", "二{に}月{がつ}二日{ふつか}／二{に}さいは二{ふた}つぶ／まめたべる"],
+    ["三", "さん", "", "三{さん}月{がつ}三日{みっか}／三{み}つ子{ご}が三{みっ}つに／なりました"],
+    ["四", "よん", "", "四{し}月{がつ}四日{よっか}／四{よん}本{ほん}四{よ}つばを／見{み}つけたよ"],
+    ["五", "ご", "", "五{ご}月{がつ}五日{いつか}／五{いつ}つもたべた／かしわもち"],
+    ["六", "ろく", "", "六{ろく}月{がつ}六日{むいか}／六{むっ}つになって／ろうそく六{ろっ}本{ぽん}"],
+    ["七", "なな", "", "七{しち}月{がつ}七日{なのか}／にじを見{み}ました／七{なな}いろの"],
+    ["八", "はち", "", "八{はち}月{がつ}八日{ようか}／八{はっ}百{ぴゃく}円{えん}の／天{てん}どん八{やっ}つ"],
+    ["九", "きゅう", "", "九{く}月{がつ}九日{ここのか}／九{きゅう}かいかいた／九{きゅう}の字{じ}を"],
+    ["十", "じゅう", "", "十{じゅう}月{がつ}十日{とおか}／十{じゅっ}本{ぽん}ジュースを／かいました"],
+    ["口", "くち", "", "口{くち}げんか／きつい口{く}ちょうで／口{こう}ろんす"],
+    ["石", "いし", "", "石{いし}ころ小{ちい}さく／でかいがん石{せき}／じ石{しゃく}はくっつく"],
+    ["右", "みぎ", "", "右{みぎ}手{て}あげ／左{さ}右{ゆう}をよく見{み}て／右{う}せつする"],
+    ["左", "ひだり", "", "左{ひだり}見{み}て／だれもいなくて／左{さ}せつする"],
+    ["日", "ひ", "", "日{にち}よう日{び}／さい日{じつ} 日{ひ}が出{で}て／二日{ふつか}はれ"],
+    ["早", "はや", "い", "早{はや}おきし／早{そう}そく、早{そう}ちょう／マラソンだ"],
+    ["百", "ひゃく", "", "百{ひゃく}てんを／百{ひゃっ}かいとれば／天{てん}さいだ"],
+    ["千", "せん", "", "千{せん}円{えん}の／千{ち}とせあめ／七五三{しちごさん}"],
+    ["円", "えん", "", "円{まる}いさら／一{いち}まいなんと／五{ご}千{せん}円{えん}"],
+    ["土", "つち", "", "土{ど}よう日{び}に／ひろい土{と}ちの／土{つち}をほる"],
+    ["大", "おお", "きい", "大{だい}学{がく}生{せい}／大{おお}きなゆめを／大{たい}せつに"],
+    ["中", "なか", "", "中{ちゅう}学{がく}生{せい}／校{こう}しゃの中{なか}で／一{いち}日{にち}中{じゅう}"],
+    ["小", "ちい", "さい", "小{しょう}学{がく}生{せい}／小{お}川{がわ}で小{ちい}さな／小{こ}ざかなをとる"],
+    ["上", "うえ", "", "上{うえ}むいて／川{かわ}上{かみ}めざし／さか上{のぼ}る"],
+    ["下", "した", "", "下{した}むいて／川{かわ}下{しも}めざし／さか下{お}りる"],
+    ["犬", "いぬ", "", "犬{いぬ}ちゃんが／はん人{にん}さがせば／けいさつ犬{けん}"],
+    ["木", "き", "", "木{もく}よう日{び}／木{き}の下{した}、木{こ}かげで／大{たい}木{ぼく}をきる"],
+    ["本", "ほん", "", "本{ほん}とうに／本{ほん}よみ上{じょう}手{ず}だ／山{やま}本{もと}さん"],
+    ["林", "はやし", "", "林{はやし}くん／林{りん}どうとおり／かえります"],
+    ["森", "もり", "", "森{もり}の中{なか}／森{しん}林{りん}よくで／リフレッシュ"],
+    ["山", "やま", "", "山{やま}のぼり／山{さん}ちょうめざす／ふじ山{さん}の"],
+    ["月", "つき", "", "月{つき}を見{み}る／十{じゅう}月{がつ}十日{とおか}は／月{げつ}よう日{び}"],
+    ["火", "ひ", "", "火{ひ}をつけて／火{か}じになったら／大{たい}へんだ"],
+    ["水", "みず", "", "水{みず}をあび／おん水{すい}プールで／水{すい}えいだ"],
+    ["夕", "ゆう", "", "夕{ゆう}がたに／七夕{たなばた}さまの／ささつくる"],
+    ["名", "な", "", "名{な}ふだには／し名{めい}をかくよ／名{みょう}字{じ}と名{な}まえ"],
+    ["金", "かね", "", "金{かね}もちは／金{かな}づちおう金{ごん}／金{きん}のつち"],
+    ["川", "かわ", "", "川{かわ}の水{みず}／か川{せん}の水{みず}は／よごさない"],
+    ["雨", "あめ", "", "雨{あめ}がふり／雨{あま}もようの空{そら}／雨{う}天{てん}なり"],
+    ["空", "そら", "", "空{そら}の下{した}／空{から}っぽ空{あ}きかん／空{くう}気{き}だけ"],
+    ["出", "で", "る", "出{で}かけよう／二{に}じに出{しゅっ}ぱつ／車{くるま}出{だ}す"],
+    ["入", "はい", "る", "入{はい}ります／入{にゅう}よくざいを／ふろに入{い}れ"],
+    ["人", "ひと", "", "人{ひと}のかず／なん人{にん}だろう／日{に}本{ほん}人{じん}"],
+    ["休", "やす", "む", "休{やす}みの日{ひ}／休{きゅう}日{じつ}パパの／かたたたき"],
+    ["子", "こ", "", "子{こ}どもたち／女{じょ}子{し}と男{だん}子{し}の／ごよう子{す}は"],
+    ["字", "じ", "", "字{じ}のけいこ／ゆっくりきれいに／かきましょう"],
+    ["学", "がく", "", "学{がっ}校{こう}で／学{がく}年{ねん}ごとに／学{まな}びます"],
+    ["校", "こう", "", "校{こう}門{もん}を／くぐって校{こう}しゃに／入{はい}ります"],
+    ["文", "ぶん", "", "文{ぶん}しょうは／きれいな文{も}字{じ}でと／ちゅう文{もん}す"],
+    ["年", "とし", "", "年{とし}上{うえ}の／六{ろく}年{ねん}生{せい}が／そつぎょうす"],
+    ["先", "さき", "", "先{せん}とうの／先{せん}生{せい}けがした／ゆびの先{さき}"],
+    ["生", "せい", "", "生{う}まれた日{ひ}／たん生{じょう}いわう／一{いち}年{ねん}生{せい}"],
+    ["田", "た", "", "田{た}うえして／おこめをつくる／水{すい}田{でん}で"],
+    ["町", "まち", "", "町{まち}の人{ひと}／町{ちょう}ちょうさんを／えらびます"],
+    ["村", "むら", "", "村{むら}人{びと}は／村{そん}ちょうさんが／大{だい}すきだ"],
+    ["力", "ちから", "", "力{ちから}もち／かい力{りき}出{だ}して／きょう力{りょく}す"],
+    ["男", "おとこ", "", "男{おとこ}の子{こ}／男{だん}子{し}の一{いち}ばん／ちょう男{なん}だ"],
+    ["女", "おんな", "", "女{おんな}です／王{おう}女{じょ}におと女{め}／天{てん}女{にょ}に女{にょう}ぼう"],
+    ["王", "おう", "", "王{おう}さまの／子{こ}どもは王{おう}子{じ}と／王{おう}女{じょ}さま"],
+    ["玉", "たま", "", "玉{たま}のりの／ピエロのくびに／玉{ぎょく}石{せき}が"],
+    ["天", "てん", "", "天{てん}気{き}よく／よく見{み}えました／天{あま}の川{がわ}"],
+    ["気", "き", "", "気{き}もちいい／ゆ気{げ}の上{あ}がる／おんせんは"],
+    ["立", "た", "つ", "立{た}ち上{あ}がり／せすじをのばし／き立{りつ}する"],
+    ["音", "おと", "", "音{おと}がする／音{おん}がくしつから／ふえの音{ね}が"],
+    ["正", "ただ", "しい", "正{しょう}月{がつ}の／正{まさ}ゆめ正{ただ}しく／テストで正{せい}かい"],
+    ["目", "め", "", "目{め}がわるく／ゲームをやめるが／目{もく}ひょうだ"],
+    ["見", "み", "る", "見{み}つけたぞ／はっ見{けん}したぞ／金{きん}かいを"],
+    ["貝", "かい", "", "貝{かい}のしる／あさりはまぐり／二{に}まい貝{がい}"],
+    ["手", "て", "", "手{て}をにぎり／あく手{しゅ}であいさつ／こんにちは"],
+    ["足", "あし", "", "足{あし}にはく／くつ下{した}一{いっ}足{そく}／足{た}りません"],
+    ["耳", "みみ", "", "耳{みみ}いたい／耳{じ}びかのいしゃに／見{み}てもらう"],
+    ["糸", "いと", "", "糸{いと}まきの／糸{いと}は金{きん}糸{し}や／ぎん糸{し}なり"],
+    ["車", "くるま", "", "車{くるま}いす／じどう車{しゃ}じてん車{しゃ}／三{さん}りん車{しゃ}"],
+    ["虫", "むし", "", "虫{むし}かごを／もってこん虫{ちゅう}／つかまえる"],
+    ["竹", "たけ", "", "竹{たけ}とんぼ／竹{ちく}林{りん}の竹{たけ}で／つくります"],
+    ["草", "くさ", "", "草{くさ}かりで／ざっ草{そう}ぜんぶ／かりとった"],
+    ["花", "はな", "", "花{はな}をさす／花{か}びんのもよう／花{はな}もよう"],
+    ["赤", "あか", "", "赤{あか}ちゃんが／生{う}まれていわう／赤{せき}はんで"],
+    ["白", "しろ", "", "白{しろ}いひげ／サンタは白{しら}が／こう白{はく}のふく"],
+    ["青", "あお", "", "青{あお}いうみ／げん気{き}におよぐ／青{せい}年{ねん}が"]
+  ];
+  const items = KANJI.map(([char, main, okuri, verse], i) => ({
+    id: 'k' + i, grade: 1, char, main, okuri, verse
+  }));
+  const byChar = new Map(items.map(q => [q.char,q]));
+
+  /* ===== 保存・日付 ===== */
+
+  const initial = () => ({
+    schemaVersion: 5, studyDay: 0, lastRealPlayDate: '', progress: {},
+    records: [], session: null, settings: { volume: 0.28 }
+  });
+
+  function restore(obj) {
+    const d = { ...initial(), ...obj };
+    d.settings = { volume: Number.isFinite(obj?.settings?.volume)
+      ? Math.min(1, Math.max(0, obj.settings.volume)) : 0.28 };
+    d.progress = d.progress || {};
+    d.records = Array.isArray(d.records) ? d.records : [];
+    // 暦日版（旧キー）の保存を学習日版に移す。既存の学習履歴は保持。
+    const oldDates = [...new Set([
+      ...d.records.map(r => r.date),
+      ...Object.values(d.progress).flatMap(p => [p.first, ...(p.history || []).map(h => h.date)].flat())
+    ].filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
+    const legacy = Object.values(d.progress).some(p => p.first && !p.firstDay);
+    if (legacy) {
+      const ix = x => oldDates.indexOf(x) + 1;
+      d.studyDay = oldDates.length;
+      d.lastRealPlayDate = oldDates.at(-1) || '';
+      for (const p of Object.values(d.progress)) {
+        p.firstDay = ix(p.first);
+        p.retryDay = p.retry ? d.studyDay + 1 : 0;
+        p.done = Object.fromEntries(Object.entries(p.done || {}).map(([k,v]) => [k,ix(v) || d.studyDay]));
+        p.history = (p.history || []).map(h => ({...h, studyDay: ix(h.date)}));
+      }
+      d.records = d.records.map(r => ({...r, realDate:r.date, studyDay:ix(r.date)}));
+      // 旧セッションは新しい日程で再生成する。完了済みの履歴は維持する。
+      d.session = null;
+    }
+    for (const p of Object.values(d.progress)) {
+      p.firstDay = Number(p.firstDay) || 0;
+      p.retryDay = Number(p.retryDay) || 0;
+      p.done = p.done || {};
+      p.history = Array.isArray(p.history) ? p.history : [];
+    }
+    d.studyDay = Number(d.studyDay) || 0;
+    d.schemaVersion = 5;
+    return d;
+  }
+  let data;
+  try {
+    data = restore(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('surasura_idol_kanji_clean_v1') || '{}'));
+  } catch (_) { data = initial(); }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch (e) { console.warn('保存エラー', e); }
+  }
+  function realDay() {
+    const p = new Intl.DateTimeFormat('ja-JP', {timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    return ['year','month','day'].map(k => p.find(x => x.type === k).value).join('-');
+  }
+  function day() { return data.studyDay; }
+  function previewDay() {
+    return data.session || data.lastRealPlayDate === realDay() ? day() : day() + 1;
+  }
+  function prog(q) {
+    return data.progress[q.id] || (data.progress[q.id] = {firstDay:0, done:{}, retryDay:0, history:[]});
+  }
+  function scheduledDue(p, today = day()) {
+    if (!p.firstDay) return '';
+    for (const [n,key] of REVIEW_DAYS) {
+      if (p.firstDay + n <= today && !p.done[key]) return key;
+    }
+    return '';
+  }
+  function due(q, today = day()) {
+    const p = prog(q);
+    if (!p.firstDay) return 'new';
+    // 一日に同じ漢字の通常出題は一回だけ（当日末尾の再テストは別枠）。
+    if (p.history.some(h => h.studyDay === today && !h.repeat)) return '';
+    if (p.retryDay) return p.retryDay <= today ? 'retry' : '';
+    return scheduledDue(p,today);
+  }
+  function attemptedToday(today) {
+    return items.filter(q => prog(q).history.some(h => h.studyDay === today && !h.repeat)).length;
+  }
+  function remainingNew(today, reviews) {
+    const n = items.filter(q => prog(q).firstDay === today).length;
+    return Math.max(0, Math.min(DAILY_NEW_LIMIT - n, TARGET_DAILY_TOTAL - attemptedToday(today) - reviews));
+  }
+  function hasFutureWork() {
+    return items.some(q => { const p = prog(q); return !p.firstDay || p.retryDay || REVIEW_DAYS.some(([,k]) => !p.done[k]); });
+  }
+
+  function growth() {
+    const stages = MONSTERS.map((m, i) => {
+      const grade = i + 1;
+      const count = items.filter(q => q.grade === grade && prog(q).firstDay).length;
+      const form = 1 + m.thresholds.filter(n => count >= n).length;
+      return { ...m, grade, count, form, next: m.thresholds[form - 1] ?? null };
+    });
+    // Keep the special form visible until learning in the next grade starts.
+    return stages.filter(g => g.count > 0).at(-1) || stages[0];
+  }
+
+  function growthName(g) {
+    return `${g.grade}ねんせい・${g.form === 4 ? 'スペシャル' : `第${g.form}形態`}`;
+  }
+
+  function updateGrowth() {
+    const g = growth();
+    $('growth-name').textContent = growthName(g);
+    $('growth-count').textContent = `${g.count} / ${g.total}字`;
+    $('growth-bar').max = g.total;
+    $('growth-bar').value = g.count;
+    $('growth-next').textContent = g.next === null
+      ? 'ぜんぶ クリア！' : `つぎの進化まで あと${g.next - g.count}字`;
+    const art = g.images[g.form - 1];
+    $('home-shell').style.setProperty('--home-art', `url("${art}")`);
+    const img = document.querySelector('.clear-hero');
+    if (img.getAttribute('src') !== art) img.setAttribute('src', art);
+    img.alt = growthName(g);
+  }
+
+  function shuffle(array) {
+    const a = [...array];
+
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+
+    return a;
+  }
+
+  /* ===== BGM・効果音 ===== */
+
+  let page = 'home';
+  let run = null;
+
+  // All locally hosted audio shares one AudioContext. No device registration.
+  const SOUND_FILES = {bgm:'bgm.mp3', impact:'impact.mp3', correct:'correct.mp3', incorrect:'incorrect.mp3', clear:'clear.mp3'};
+  const soundBuffers = new Map();
+  const fallbackMusic = new Audio(BGM);
+  fallbackMusic.loop = true;
+  let soundContext, musicSource, musicGain, soundReady, soundSources = [];
+  let wantsMusic = false;
+  function audioContext() {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) throw new Error('Web Audio unavailable');
+    return soundContext ||= new C();
+  }
+  function unlockSound() {
+    try { const c = audioContext(); if (c.state !== 'running') c.resume().catch(()=>{}); } catch(e) { console.warn(e); }
+  }
+  function setMusicVolume() {
+    const v = Math.max(0, Math.min(1,data.settings.volume));
+    fallbackMusic.volume = v;
+    if (musicGain) musicGain.gain.value = v;
+  }
+  function startMusic() {
+    wantsMusic = true;
+    unlockSound();
+    setMusicVolume();
+    if (musicSource) return;
+    if (!soundBuffers.has('bgm')) { fallbackMusic.play().catch(()=>{}); return; }
+    fallbackMusic.pause();
+    try {
+      const c = audioContext();
+      musicSource = c.createBufferSource();
+      musicGain = c.createGain();
+      musicSource.buffer = soundBuffers.get('bgm');
+      musicSource.loop = true;
+      musicSource.connect(musicGain); musicGain.connect(c.destination);
+      setMusicVolume(); musicSource.start();
+    } catch(e) { musicSource = null; fallbackMusic.play().catch(()=>{}); }
+  }
+  function stopMusic() {
+    wantsMusic = false;
+    fallbackMusic.pause();
+    if (musicSource) { try { musicSource.stop(); musicSource.disconnect(); } catch(_) {} musicSource = null; }
+    if (musicGain) { musicGain.disconnect(); musicGain = null; }
+  }
+  function loadSounds() {
+    return soundReady ||= Promise.all(Object.entries(SOUND_FILES).map(async ([key,file]) => {
+      try {
+        const r = await fetch(new URL(file,document.baseURI));
+        if (!r.ok) throw new Error('HTTP '+r.status);
+        const buffer = await audioContext().decodeAudioData(await r.arrayBuffer());
+        soundBuffers.set(key,buffer);
+        if (key === 'bgm' && wantsMusic) startMusic();
+      } catch(e) { console.info('音源未読み込み:',file,e); }
+    }));
+  }
+  function stopEffects() {
+    for (const source of soundSources) { try { source.stop(); } catch(_) {} }
+    soundSources=[];
+  }
+  function playEffects(...keys) {
+    unlockSound(); stopEffects();
+    try {
+      const c=audioContext(); let at=c.currentTime+0.015;
+      for (const key of keys) {
+        const buffer=soundBuffers.get(key); if (!buffer) continue;
+        const source=c.createBufferSource(); source.buffer=buffer; source.connect(c.destination);
+        source.onended=()=>{ soundSources=soundSources.filter(s=>s!==source); source.disconnect(); };
+        source.start(at); soundSources.push(source); at+=buffer.duration+0.05;
+      }
+    } catch(e) { console.warn('効果音',e); }
+  }
+
+  /* ===== ふりがな ===== */
+
+  const lines = q => q.verse.split('／');
+  function rubyLine(q, line, show) {
+    // 対象字：練習でのみルビ。その他：未学習の漢字だけ常にルビ。
+    // 熟字訓・日付など分解できない読みは語全体をひとまとまりにする。
+    const pattern = /([一-龯]+)\{([^}]+)\}/gu;
+    let out = '', last = 0;
+    for (const m of line.matchAll(pattern)) {
+      out += esc(line.slice(last,m.index));
+      const [all,word,reading] = m;
+      const target = word.includes(q.char);
+      const unknown = [...word].some(c => !byChar.has(c) || !prog(byChar.get(c)).firstDay);
+      const ruby = target ? show : unknown;
+      out += ruby ? `<ruby>${esc(word)}<rt>${esc(reading)}</rt></ruby>` : esc(word);
+      last = m.index + all.length;
+    }
+    return out + esc(line.slice(last));
+  }
+
+  /* ===== 画面切り替え ===== */
+
+  function showPage(p) {
+    page = p;
+
+    document.body.className =
+      'is-' + (p === 'quiz' ? 'game' : p);
+
+    $('home-shell').classList.toggle(
+      'hidden',
+      p !== 'home'
+    );
+
+    $('calc-shell').classList.toggle(
+      'hidden',
+      p === 'home'
+    );
+
+    const pages = {
+      levels: 'levels',
+      quiz: 'quiz',
+      records: 'logs',
+      mistakes: 'wrong',
+      settings: 'edit'
+    };
+
+    for (const [key, id] of Object.entries(pages)) {
+      $('page-' + id).classList.toggle(
+        'hidden',
+        key !== p
+      );
+    }
+
+    if (p !== 'quiz') {
+      stopMusic();
+
+    }
+
+    if (p === 'home') home();
+    if (p === 'levels') levels();
+    if (p === 'records') records();
+    if (p === 'mistakes') mistakes();
+    if (p === 'settings') settings();
+
+    location.hash = p;
+  }
+
+  /* ===== ホーム・出題予定 ===== */
+
+  function pending(today = previewDay()) {
+    const review = items.filter(q => prog(q).firstDay && due(q,today));
+    const fresh = items.filter(q => !prog(q).firstDay).slice(0,remainingNew(today,review.length));
+    return [...review, ...fresh];
+  }
+
+  function home() {
+    updateGrowth();
+    const d = pending();
+    const resumed = data.session?.queue.slice(data.session.at) || [];
+    const next = resumed.length ? items.find(q => q.id === resumed[0].id) : d[0];
+
+    $('home-lv').textContent = next
+      ? Math.floor(items.indexOf(next) / 5) + 1
+      : Math.ceil(items.length / 5);
+
+    $('home-next').textContent = resumed.length || d.length
+      ? `のこり ${resumed.length || d.length}もん`
+      : (hasFutureWork() && data.lastRealPlayDate !== realDay() ? 'きょうの ふくしゅう確認' : 'きょうは おしまい');
+
+    $('home-count').textContent = next
+      ? `かんじ ${next.char}`
+      : 'ふくしゅうを まってね';
+
+    const canStart = !!(d.length || data.session || (hasFutureWork() && data.lastRealPlayDate !== realDay()));
+    $('btn-start').disabled = !canStart;
+    $('btn-start-level').disabled = !canStart;
+  }
+
+  function levels() {
+    $('level-grid').innerHTML =
+      Array.from({ length: Math.ceil(items.length / 5) }, (_, i) => `
+        <div class="level-pick">
+          <strong>Lv.${i + 1}</strong>
+          <span>${items
+            .slice(i * 5, i * 5 + 5)
+            .map(q => q.char)
+            .join('・')}</span>
+        </div>
+      `).join('');
+  }
+
+  /* ===== ゲーム ===== */
+
+  function start(review = false) {
+    unlockSound();
+    stopEffects();
+    const resuming = !!data.session;
+    if (data.session) {
+      run = data.session;
+      // 翌日以降に再開しても中断中の学習日のまま。再開日に二日分は出さない。
+      data.lastRealPlayDate = realDay();
+    } else {
+      const today = previewDay();
+      const candidates = review
+        ? items.filter(q => prog(q).retryDay && due(q,today) === 'retry')
+        : pending(today);
+      if (review && !candidates.length) { showPage('home'); return; }
+      if (data.lastRealPlayDate !== realDay() && hasFutureWork()) {
+        data.studyDay = today;
+        data.lastRealPlayDate = realDay();
+        save();
+      }
+      if (!candidates.length) { showPage('home'); return; }
+      const queue = shuffle(candidates.filter(q => prog(q).firstDay))
+        .concat(candidates.filter(q => !prog(q).firstDay))
+        .map(q => ({id:q.id, kind:due(q,day()), repeat:false}));
+      run = {queue, at:0, entries:[], phase:queue[0].kind === 'new' ? 'intro':'plain',
+        helped:false, retries:{}, review, growthBefore:{grade:growth().grade,form:growth().form}};
+    }
+    data.session = run;
+    save();
+    $('pause-cover').classList.add('hidden');
+    showPage('quiz');
+    startMusic();
+    render();
+    if (!resuming && run?.phase === 'intro') playEffects('impact');
+  }
+
+  let plainStart = null;
+  function startClock() { plainStart = run?.phase === 'plain' ? performance.now() : null; }
+  function stopClock() {
+    if (plainStart !== null && run) {
+      run.elapsedMs = (run.elapsedMs || 0) + performance.now() - plainStart;
+    }
+    plainStart = null;
+  }
+
+  function render() {
+    if (!run) return;
+
+    const entry = run.queue[run.at];
+
+    if (!entry) {
+      finish();
+      return;
+    }
+
+    const q = items.find(
+      x => x.id === entry.id
+    );
+
+    if (!q) {
+      next();
+      return;
+    }
+
+    const intro =
+      run.phase === 'intro' &&
+      entry.kind === 'new' &&
+      !entry.repeat;
+
+    const show = run.phase === 'ruby';
+
+    const el = $('letter');
+    el.className = 'letter kanji-display';
+
+    el.innerHTML = intro
+      ? `
+        <div class="kanji-intro-wrap">
+          <div class="kanji-big-wrap">
+            <ruby class="kanji-intro">${esc(q.char)}<rt>${esc(q.main)}</rt></ruby>
+            ${q.okuri ? `<span class="kanji-okuri">${esc(q.okuri)}</span>` : ''}
+          </div>
+        </div>
+      `
+      : lines(q).map(
+          line => `
+            <div class="kanji-verse-line">
+              ${rubyLine(q, line, show)}
+            </div>
+          `
+        ).join('');
+
+    $('remaining').textContent =
+      `のこり ${run.queue.length - run.at}/` +
+      `${run.queue.length}もん`;
+
+    const yes = $('btn-yes');
+    const no = $('btn-no');
+
+    yes.textContent = intro
+      ? 'つぎへ'
+      : show
+        ? '読める'
+        : '読めた';
+
+    no.textContent = '読めない';
+
+    no.style.visibility =
+      intro || show ? 'hidden' : 'visible';
+
+    yes.disabled = false;
+    no.disabled = false;
+
+    $('game-buttons').style.visibility = 'visible';
+    startClock();
+
+  }
+
+  function answer(ok) {
+    if (!run) return;
+
+    const e = run.queue[run.at];
+    if (!e) { render(); return; }
+    stopClock();
+
+    if (
+      run.phase === 'intro' &&
+      e.kind === 'new' &&
+      !e.repeat
+    ) {
+      playEffects('impact');
+      run.phase = 'ruby';
+      save();
+      render();
+      return;
+    }
+
+    if (run.phase === 'ruby') {
+      playEffects('impact');
+      run.phase = 'plain';
+      save();
+      render();
+      return;
+    }
+
+    if (!ok) {
+      playEffects('incorrect');
+      run.helped = true;
+      run.phase = 'ruby';
+      save();
+      render();
+      return;
+    }
+
+    const q = items.find(x => x.id === e.id);
+    const p = prog(q);
+    const today = day();
+    const helped = run.helped;
+
+    if (!p.firstDay) p.firstDay = today;
+
+    let completed = '';
+    if (!helped && !e.repeat) {
+      if (e.kind === 'new') completed = 'new';
+      else if (REVIEW_DAYS.some(([, key]) => key === e.kind)) completed = e.kind;
+      else if (e.kind === 'retry' && p.retryDay && p.retryDay <= today) {
+        // A successful later-day retry also completes the outstanding scheduled milestone.
+        completed = scheduledDue(p, today);
+      }
+      if (completed) p.done[completed] = today;
+    }
+
+    p.history.push({
+      studyDay: today, date: realDay(), seconds: Math.round((run.elapsedMs || 0)/100)/10, kind: e.kind, helped, firstTry: !helped,
+      repeat: !!e.repeat, completed
+    });
+
+    if (helped) {
+      p.retryDay = today + 1;
+      if (!e.repeat && !run.retries[q.id]) {
+        run.queue.push({ ...e, repeat: true, kind: 'retry' });
+        run.retries[q.id] = 1;
+      }
+    } else if (e.kind === 'retry' && !e.repeat && p.retryDay && p.retryDay <= today) {
+      p.retryDay = 0;
+    }
+
+    run.entries.push({
+      id: q.id,
+      char: q.char,
+      helped,
+      firstTry: !helped,
+      repeat: !!e.repeat,
+      kind: e.kind,
+      studyDay: today, date: realDay(), seconds: Math.round((run.elapsedMs || 0)/100)/10
+    });
+
+    if (run.at + 1 < run.queue.length) playEffects('correct');
+    next();
+  }
+
+  function next() {
+    if (!run) return;
+
+    run.at++;
+
+    if (run.at >= run.queue.length) {
+      finish();
+      return;
+    }
+
+    const e = run.queue[run.at];
+
+    run.phase =
+      e.kind === 'new' && !e.repeat
+        ? 'intro'
+        : 'plain';
+
+    run.helped = false;
+    run.elapsedMs = 0;
+
+    save();
+    render();
+  }
+
+  function finish() {
+    stopMusic();
+
+
+    data.records.unshift({
+      date: realDay(), realDate: realDay(), studyDay: day(),
+      entries: run.entries
+    });
+
+    data.session = null;
+
+    const n = run.entries.filter(
+      x => x.firstTry
+    ).length;
+
+    const total = run.entries.length;
+    const before = run.growthBefore;
+    const g = growth();
+    const evolved = before && (g.grade !== before.grade || g.form > before.form);
+    updateGrowth();
+
+    run = null;
+    save();
+
+    $('clear-stars').textContent = '★★★';
+    $('clearTime').textContent = `${n} / ${total}`;
+
+    $('result-detail').textContent =
+      '最初から読めた数 / 全問題数' + (evolved ? `｜${g.grade !== before.grade ? 'あたらしいモンスター！' : '進化！'} ${growthName(g)}` : '');
+
+    $('result-detail').style.display = 'block';
+
+    $('clearOverlay').classList.add('visible');
+
+    const moreToday = pending().length > 0;
+    if (total > 0) playEffects(...(moreToday ? ['correct'] : ['correct', 'clear']));
+    $('restartBtn').textContent = moreToday
+      ? 'つぎへ'
+      : 'きょうは おしまい';
+  }
+
+  /* ===== 記録 ===== */
+
+  function records() {
+    $('summary-records').textContent =
+      `学習 ${data.studyDay}日｜${items.filter(q => prog(q).firstDay).length}/80字`;
+
+    $('records-list').innerHTML =
+      data.records.map(r => `
+        <div class="record-card">
+          <strong>${esc(r.realDate || r.date)}　学習${esc(r.studyDay || "-")}日目</strong>
+          ${r.entries.map(e => `
+            <div class="record-q">
+              ${esc(e.char)}　
+              ${e.firstTry
+                ? '最初から読めた'
+                : '練習して読めた'}${Number.isFinite(e.seconds) ? `　${e.seconds}秒` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+  }
+
+  function mistakes() {
+    const current = items.filter(q => !!prog(q).retryDay);
+    const past = items.filter(q => !prog(q).retryDay && prog(q).history.some(h => h.helped));
+    const rows = a => a.length ? a.map(q => `
+      <div class="mistake-row">${esc(q.char)}　${prog(q).history.filter(h => h.helped).length}回</div>
+    `).join('') : '<p class="help">まだありません</p>';
+    $('mistakes-list').innerHTML = `
+      <h3>いま苦手な漢字（${current.length}字）</h3>${rows(current)}
+      <h3>克服した漢字（${past.length}字）</h3>${rows(past)}
+    `;
+    $('start-review').disabled = !current.some(q => due(q,previewDay()) === 'retry') || !!data.session;
+  }
+
+  /* ===== 設定・バックアップ ===== */
+
+  function settings() {
+    document.querySelectorAll(
+      '#page-edit .settings-block'
+    ).forEach((el, i) => {
+      el.style.display =
+        el.id === 'sound-settings' || i === 1 || i === 3 ? '' : 'none';
+    });
+
+    $('kanji-volume').value = data.settings.volume;
+    $('show-timer').closest('label').style.display = 'none';
+
+  }
+
+  function exportData() {
+    const a = document.createElement('a');
+
+    const u = URL.createObjectURL(
+      new Blob(
+        [JSON.stringify(data, null, 2)],
+        { type: 'application/json' }
+      )
+    );
+
+    a.href = u;
+    a.download = 'surasura_kanji_backup.json';
+    a.click();
+
+    setTimeout(
+      () => URL.revokeObjectURL(u),
+      1000
+    );
+  }
+
+  /* ===== ボタン設定 ===== */
+
+  $('btn-start').onclick = () => start();
+
+  $('btn-start-level').onclick = () => start();
+
+  $('btn-yes').onclick = () => answer(true);
+  $('btn-no').onclick = () => answer(false);
+
+  $('restartBtn').onclick = () => {
+    $('clearOverlay').classList.remove('visible');
+    start();
+  };
+
+  $('result-home').onclick = () => {
+    $('clearOverlay').classList.remove('visible');
+    showPage('home');
+  };
+
+  $('home-select-level').onclick =
+    () => showPage('levels');
+
+  $('start-review').onclick =
+    () => start(true);
+
+  $('export-json').onclick = exportData;
+
+  $('import-json').onclick =
+    () => $('import-file').click();
+
+  $('import-file').onchange = async e => {
+    try {
+      const file = e.target.files[0];
+
+      if (!file) return;
+
+      const obj = JSON.parse(await file.text());
+
+      if (
+        !obj.progress ||
+        !Array.isArray(obj.records)
+      ) {
+        throw Error('形式エラー');
+      }
+
+      if (confirm('漢字版の記録を復元しますか？')) {
+        data = restore(obj);
+        save();
+        showPage('records');
+      }
+    } catch (_) {
+      alert('読み込みに失敗しました');
+    }
+  };
+
+  $('clear-records').onclick = () => {
+    if (confirm('漢字版の記録を消しますか？')) {
+      data = initial();
+      save();
+      showPage('home');
+    }
+  };
+
+  $('kanji-volume').oninput = e => {
+    data.settings.volume = +e.target.value;
+    setMusicVolume();
+    save();
+  };
+
+  /* ===== メニュー・一時停止 ===== */
+
+  document.querySelector(
+    '.hamburger-btn'
+  ).onclick = () => {
+    $('nav-menu').classList.toggle('open');
+  };
+
+  $('nav-menu').onclick = e => {
+    if (e.target === $('nav-menu')) {
+      $('nav-menu').classList.remove('open');
+    }
+  };
+
+  document.querySelectorAll(
+    '#nav-menu [data-target]'
+  ).forEach(b => {
+    b.onclick = () => {
+      $('nav-menu').classList.remove('open');
+
+      const target = {
+        '#home': 'home',
+        '#logs': 'records',
+        '#wrong': 'mistakes',
+        '#edit': 'settings'
+      }[b.dataset.target];
+
+      showPage(target);
+    };
+  });
+
+  $('resume-btn').onclick = () => {
+    $('pause-cover').classList.add('hidden');
+    startMusic();
+    startClock();
+  };
+
+  $('quit-btn').onclick = () => {
+    stopClock();
+
+    data.session = run;
+    save();
+    run = null;
+    showPage('home');
+  };
+
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden && page === 'quiz') {
+        stopClock();
+        save();
+        stopMusic();
+        stopEffects();
+        $('pause-cover').classList.remove('hidden');
+      } else if (!document.hidden && page === 'home') { home(); }
+    }
+  );
+
+  /* ===== 漢字版の追加デザイン ===== */
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    #page-quiz #game-level,
+    #page-quiz .game-foot {
+      display: none !important;
+    }
+
+    #page-quiz .letter.kanji-display {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-direction: row-reverse;
+      width: 100%;
+      max-height: 100%;
+      writing-mode: horizontal-tb;
+      white-space: normal;
+      font-size: inherit;
+      overflow: visible;
+    }
+
+    .kanji-intro-wrap { display:flex; justify-content:center; align-items:center; }
+    .kanji-big-wrap { display:flex; align-items:baseline; justify-content:center; gap:3px; }
+    .kanji-intro { font-size:clamp(88px,30vw,120px); font-weight:900; line-height:1.1; ruby-align:center; }
+    .kanji-intro rt { font-size: .27em; font-weight:900; color:#28472b; }
+    .kanji-okuri { font-size:42px; font-weight:900; line-height:1; }
+
+    .kanji-verse-line {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      white-space: nowrap;
+      font-size: clamp(21px, 6.4vw, 34px);
+      line-height: 1.5;
+      max-height: 100%;
+      font-weight: 900;
+    }
+
+    .kanji-verse-line rt {
+      font-size: .34em;
+      color: #725d36;
+    }
+
+    #page-quiz .letter-card {
+      padding: 18px 8px;
+    }
+
+    #page-quiz .judge-btn {
+      font-size: clamp(21px, 5vw, 30px);
+      min-height: 85px;
+    }
+  `;
+
+  document.head.append(style);
+
+  /* ===== 起動 ===== */
+
+  save();
+  showPage('home');
+  loadSounds();
+})();
+
+</script>
+</body>
+</html>
