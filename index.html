@@ -1093,6 +1093,8 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
 @media (orientation:landscape) and (max-height:500px) {#clearOverlay .victory-emblem {width:min(86%,610px);}#clearOverlay .clear-title {font-size:clamp(32px,8vw,54px);}#clearOverlay .clear-start-btn {bottom:max(10px,env(safe-area-inset-bottom));padding:9px 14px;font-size:16px;}#clearOverlay.is-evolved .clear-title {font-size:clamp(35px,9vw,60px);}}
 @media (prefers-reduced-motion:reduce) {#clearOverlay *,#clearOverlay *::before,#clearOverlay *::after {animation:none!important;}#clearOverlay .reward-confetti {display:none;}}
 
+#cloud-home {position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));left:12px;max-width:45%;border:1px solid #e2b85b;border-radius:10px;padding:7px 10px;background:#103e2de8;color:#ffe7a1;font-size:12px;font-weight:900;box-shadow:0 2px 5px #0008;}
+#cloud-settings [hidden]{display:none!important;} #cloud-settings p {overflow-wrap:anywhere;margin:2px 0;}
 </style>
 </head>
 <body>
@@ -1115,6 +1117,7 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
 
   <div id="home-shell" class="app-shell">
     <main class="main-area">
+      <button type="button" id="cloud-home" aria-label="ログインと同期">接続中…</button>
       <div class="hero-card-row">
         <section class="mission-card">
           <div class="card-header" id="home-select-level" role="button" tabindex="0" aria-label="レベルをえらぶ">
@@ -1204,6 +1207,16 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
 
       <section id="page-edit" class="card hidden">
         <h2 class="page-title">SETTINGS</h2>
+        <div class="settings-block" id="cloud-settings">
+          <h3>ログイン・同期</h3>
+          <p class="help" id="cloud-account"></p>
+          <p class="help" id="cloud-status" role="status"></p>
+          <button class="btn primary-btn" id="cloud-login">Googleでログイン</button>
+          <button class="btn" id="cloud-retry" hidden>今すぐ同期</button>
+          <button class="btn" id="cloud-recover" hidden>クラウドの記録を読み込む</button>
+          <button class="btn" id="cloud-logout" hidden>ログアウト</button>
+          <p class="help">同時に複数端末で学習せず、同期済みを確認してから切り替えてください。</p>
+        </div>
 
         <div class="settings-block">
           <label for="edit-level">レベル</label>
@@ -1242,7 +1255,7 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
           </div>
         </div>
 
-        <div class="settings-block">
+        <div class="settings-block" id="sound-settings">
           <h3>BGM・タイマー</h3>
           <p class="help">音源の利用について：本ゲームの音源ファイルの抽出、複製、ゲーム以外の用途での利用を禁止します。利用者はこの条件を守ってご利用ください。</p>
           <p class="help">使用予定音源：効果音ラボ（文字表示の衝撃音3・怪獣の足音・シーン切り替え2）、栄光のファンファーレ／t.tam（OpenTracks）。</p>
@@ -1477,10 +1490,7 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
   try {
     data = restore(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('surasura_idol_kanji_clean_v1') || '{}'));
   } catch (_) { data = initial(); }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); }
-    catch (e) { console.warn('保存エラー', e); }
-  }
+  function save() { cloudChanged(); }
   function realDay() {
     const p = new Intl.DateTimeFormat('ja-JP', {timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
     return ['year','month','day'].map(k => p.find(x => x.type === k).value).join('-');
@@ -1777,8 +1787,14 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
 
   /* ===== ゲーム ===== */
 
-  function start(review = false) {
+  async function start(review = false) {
     unlockSound();
+    if(starting || authAction || !authReady) { if(!authReady)alert('接続を確認中です。'); return; }
+    if(account) {
+      starting=true;
+      try { if(!await syncNow()) {alert('学習記録の同期が完了していません。設定のログイン・同期をご確認ください。');return;} }
+      finally {starting=false;}
+    }
     stopEffects();
     const resuming = !!data.session;
     if (data.session) {
@@ -2086,7 +2102,7 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
       '#page-edit .settings-block'
     ).forEach((el, i) => {
       el.style.display =
-        el.id === 'sound-settings' || el.id === 'transfer-start-settings' || i === 1 || el.querySelector('#clear-records') ? '' : 'none';
+        ['sound-settings','transfer-start-settings','cloud-settings'].includes(el.id) || el.querySelector('#clear-records') ? '' : 'none';
     });
 
     $('kanji-volume').value = data.settings.volume;
@@ -2113,6 +2129,7 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
 
   $('transfer-start-kanji').onchange = updateTransferPreview;
   $('transfer-start-apply').onclick = () => {
+    if (!mayEdit())return;
     if (data.session || run) { alert('中断中の学習を終えてから設定してください。'); return; }
     const index = Number($('transfer-start-kanji').value);
     if (!Number.isInteger(index) || index < 0 || index > items.length) return;
@@ -2193,7 +2210,8 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
         throw Error('形式エラー');
       }
 
-      if (confirm('漢字版の記録を復元しますか？')) {
+      if (!mayEdit())return;
+      if (confirm('漢字版の記録を復元しますか？ 現在の記録を置き換えます。')) {
         data = restore(obj);
         save();
         showPage('records');
@@ -2204,7 +2222,8 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
   };
 
   $('clear-records').onclick = () => {
-    if (confirm('漢字版の記録を消しますか？')) {
+    if (!mayEdit())return;
+    if (confirm(account?'クラウドを含む漢字版の記録を消しますか？':'漢字版の記録を消しますか？')) {
       data = initial();
       save();
       showPage('home');
@@ -2212,6 +2231,7 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
   };
 
   $('kanji-volume').oninput = e => {
+    if(!mayEdit()){e.target.value=data.settings.volume;return;}
     data.settings.volume = +e.target.value;
     setMusicVolume();
     save();
@@ -2336,9 +2356,227 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
 
   /* ===== 起動 ===== */
 
-  save();
+
+  /* ===== Google login and revision-checked cloud save ===== */
+  const firebaseConfig = {
+    apiKey: "AIzaSyClX1vzLw0IwXLQdPqXutwUf2LRWK9khyU",
+    authDomain: "learning-games-52903.firebaseapp.com",
+    projectId: "learning-games-52903",
+    storageBucket: "learning-games-52903.firebasestorage.app",
+    messagingSenderId: "549307980261",
+    appId: "1:549307980261:web:ce91736f108649539df70c"
+  };
+  let sdk, auth, db, account = null, authReady = false, authAction = false, starting = false;
+  let guestData = data;
+  let cloudTimer = 0;
+  const cacheKey = uid => KEY + ':account:' + uid;
+  const meaningful = d => Boolean(d.studyDay || d.session || d.records?.length || Object.values(d.progress || {}).some(p=>p.firstDay));
+  const cloudDoc = a => sdk.doc(db,'users',a.uid,'apps','kanji-hunter');
+  const parseCache = uid => {
+    try { const x=JSON.parse(localStorage.getItem(cacheKey(uid)) || 'null'); return x && x.data && Number.isInteger(x.rev) && x.rev>=0 ? x : null; }
+    catch (_) { return null; }
+  };
+  function storeLocal() {
+    try {
+      if (account) localStorage.setItem(cacheKey(account.uid),JSON.stringify({data,rev:account.rev,dirty:account.dirty}));
+      else { guestData=data; localStorage.setItem(KEY,JSON.stringify(data)); }
+      return true;
+    } catch(e) { console.warn('local save failed',e); return false; }
+  }
+  function syncUI() {
+    const a=account;
+    const message = !authReady ? '接続を確認中…'
+      : authAction && !a ? 'ログイン中…'
+      : !a ? (sdk ? '未ログイン・この端末に保存' : 'クラウド接続不可・この端末に保存')
+      : a.conflict ? '別端末と記録が異なります。設定で確認してください。'
+      : !a.ready ? (a.error ? '読み込み失敗・再試行してください' : '学習記録を読み込み中…')
+      : a.error ? '未同期の記録あり・再試行してください'
+      : a.dirty || a.flushing ? 'クラウドに保存中…'
+      : 'クラウド同期済み';
+    $('cloud-status').textContent=message;
+    $('cloud-home').textContent=a ? (a.conflict || a.error ? '同期確認' : !a.ready || a.dirty || a.flushing ? '同期中…' : '✓ 同期済み') : (authReady ? 'ログイン' : '接続中…');
+    $('cloud-account').textContent=a ? (a.email || 'Googleアカウントでログイン中') : '同じGoogleアカウントで別の端末から続けられます。';
+    $('cloud-login').hidden=Boolean(a);
+    $('cloud-login').disabled=!authReady || !sdk || authAction;
+    $('cloud-logout').hidden=!a;
+    $('cloud-logout').disabled=authAction || Boolean(a?.flushing);
+    $('cloud-retry').hidden=!a;
+    $('cloud-retry').disabled=authAction || Boolean(a?.flushing || a?.loading || a?.conflict);
+    $('cloud-recover').hidden=!a?.conflict;
+    $('cloud-recover').disabled=authAction || Boolean(a?.flushing);
+  }
+  function cloudChanged() {
+    if (account) { account.dirty=true; account.seq++; }
+    storeLocal();
+    if (account?.ready && !account.conflict) {
+      clearTimeout(cloudTimer);
+      cloudTimer=setTimeout(()=>flushCloud(),250);
+    }
+    syncUI();
+  }
+  function decodeCloud(snapshot) {
+    const remote=snapshot.data();
+    if (!remote || !Number.isInteger(remote.rev) || remote.rev<1 || typeof remote.payload!=='string') throw Error('invalid cloud record');
+    const raw=JSON.parse(remote.payload);
+    if (!raw || typeof raw.progress!=='object' || !Array.isArray(raw.records)) throw Error('invalid learning record');
+    return {rev:remote.rev,data:restore(raw)};
+  }
+  function refreshView() {
+    updateGrowth();
+    if (page==='home') home();
+    else if (page==='records') records();
+    else if (page==='mistakes') mistakes();
+    else if (page==='settings') settings();
+    syncUI();
+  }
+  async function loadCloud(a) {
+    if (account!==a || a.loading || a.flushing) return false;
+    a.loading=true; a.error=false; syncUI();
+    try {
+      const snap=await sdk.getDocFromServer(cloudDoc(a));
+      if (account!==a) return false;
+      if (snap.exists()) {
+        const remote=decodeCloud(snap);
+        if (a.dirty && a.rev!==remote.rev) {
+          a.conflict=true; a.ready=true; return false;
+        }
+        if (!a.dirty) { data=remote.data; a.rev=remote.rev; }
+      } else if (a.rev!==0) {
+        a.conflict=true; a.ready=true; return false;
+      } else if (!a.dirty) {
+        // Only offer migration when the cloud has no existing save.
+        if (!a.cached && meaningful(guestData) && confirm('この端末の学習記録をGoogleアカウントに引き継ぎますか？\n「キャンセル」で新しい学習記録を開始します。元の記録は端末に残ります。')) {
+          data=restore(JSON.parse(JSON.stringify(guestData)));
+        }
+        a.dirty=true; a.seq++;
+      }
+      a.ready=true; a.cached=true; storeLocal();
+      refreshView();
+      return true;
+    } catch(e) { a.error=true; console.warn('cloud load failed',e); return false; }
+    finally { a.loading=false; if(account===a)syncUI(); }
+  }
+  async function flushCloud() {
+    const a=account;
+    if (!a) return true;
+    if (a.flushing) return a.flushing;
+    if (!a.ready || a.conflict) return false;
+    if (!a.dirty) return !a.error;
+    clearTimeout(cloudTimer);
+    a.error=false;
+    a.flushing=(async()=>{
+      try {
+        while(account===a && a.dirty && !a.conflict) {
+          const seq=a.seq, rev=a.rev, payload=JSON.stringify(data);
+          if(new TextEncoder().encode(payload).length>900000) throw Error('learning record too large');
+          const newRev=await sdk.runTransaction(db,async tx=>{
+            const ref=cloudDoc(a);
+            const snap=await tx.get(ref);
+            const actual=snap.exists()?decodeCloud(snap).rev:0;
+            if(actual!==rev) throw Error('kanji-sync-conflict');
+            tx.set(ref,{rev:rev+1,payload,updatedAt:sdk.serverTimestamp()});
+            return rev+1;
+          });
+          if(account!==a) return false;
+          a.rev=newRev;
+          a.dirty=a.seq!==seq;
+          storeLocal();
+        }
+        return !a.conflict;
+      } catch(e) {
+        if(e.message==='kanji-sync-conflict') a.conflict=true;
+        else a.error=true;
+        storeLocal();
+        console.warn('cloud save failed',e);
+        return false;
+      }
+    })();
+    syncUI();
+    try { return await a.flushing; }
+    finally { a.flushing=null; if(account===a)syncUI(); }
+  }
+  async function syncNow() {
+    const a=account;
+    if(!a) return authReady;
+    if(a.conflict || a.loading) return false;
+    if(a.flushing) await a.flushing;
+    if(account!==a || a.conflict) return false;
+    if(!a.ready || !a.dirty) { if(!await loadCloud(a))return false; }
+    if(account!==a) return false;
+    if(a.dirty && !await flushCloud())return false;
+    return !a.error && !a.conflict;
+  }
+  function mayEdit() {
+    if(!authReady || authAction || starting || (account && (!account.ready || account.loading || account.conflict))) {
+      alert('同期の確認が終わってから操作してください。設定のログイン・同期をご確認ください。');return false;
+    }
+    return true;
+  }
+  async function authState(user) {
+    clearTimeout(cloudTimer);
+    if(!user) {
+      account=null; data=guestData;
+      authReady=true; authAction=false; refreshView(); return;
+    }
+    const cached=parseCache(user.uid);
+    const a={uid:user.uid,email:user.email,rev:cached?.rev || 0,dirty:Boolean(cached?.dirty),cached:Boolean(cached),seq:0,ready:false,error:false,conflict:false,loading:false,flushing:null};
+    account=a; data=cached?restore(cached.data):initial(); authReady=true;
+    refreshView();
+    if(await loadCloud(a) && a.dirty) await flushCloud();
+    if(account===a) {authAction=false;refreshView();}
+  }
+  async function initCloud() {
+    syncUI();
+    try {
+      const root='https://www.gstatic.com/firebasejs/12.11.0/';
+      const [app,authLib,store]=await Promise.all([import(root+'firebase-app.js'),import(root+'firebase-auth.js'),import(root+'firebase-firestore.js')]);
+      sdk={...authLib,...store};
+      const instance=app.initializeApp(firebaseConfig);
+      auth=sdk.getAuth(instance); db=sdk.getFirestore(instance);
+      sdk.onAuthStateChanged(auth,user=>{authState(user).catch(e=>{console.warn(e);authAction=false;authReady=true;syncUI();});},e=>{console.warn(e);authReady=true;sdk=null;syncUI();});
+    } catch(e) {console.warn('Firebase unavailable',e);sdk=null;authReady=true;syncUI();}
+  }
+  $('cloud-home').onclick=()=>showPage('settings');
+  $('cloud-login').onclick=async()=>{
+    if(!sdk || authAction || run || starting)return;
+    authAction=true;syncUI();
+    try { await sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider()); }
+    catch(e) { authAction=false;syncUI();alert('Googleログインに失敗しました。Safariのポップアップ設定などをご確認ください。\n'+(e.code||'')); }
+  };
+  $('cloud-logout').onclick=async()=>{
+    if(!account||authAction||run||starting)return;
+    if(!confirm('ログアウトしますか？ クラウドに保存された学習記録は残ります。'))return;
+    authAction=true;syncUI();
+    try {
+      if(!await syncNow()) {alert('同期が完了していません。記録を保護するため、同期してからログアウトしてください。');return;}
+      await sdk.signOut(auth);
+    } catch(e) {alert('ログアウトできませんでした。');}
+    finally {authAction=false;syncUI();}
+  };
+  $('cloud-retry').onclick=async()=>{if(!run&&!starting&&!authAction){authAction=true;syncUI();try{await syncNow();refreshView();}finally{authAction=false;syncUI();}}};
+  $('cloud-recover').onclick=async()=>{
+    const a=account;if(!a?.conflict||run||starting||authAction)return;
+    if(!confirm('クラウドの記録を読み込みますか？ この端末の未同期記録は自動で統合されません。現在の記録はバックアップファイルとして保存します。'))return;
+    authAction=true;syncUI();
+    try {
+      const snap=await sdk.getDocFromServer(cloudDoc(a));
+      if(account!==a)return;
+      const remote=snap.exists()?decodeCloud(snap):{rev:0,data:initial()};
+      // Preserve the local conflicting record separately before replacing it.
+      localStorage.setItem(cacheKey(a.uid)+':conflict:'+Date.now(),JSON.stringify(data));
+      exportData();
+      data=remote.data;a.rev=remote.rev;a.dirty=!snap.exists();a.conflict=false;a.ready=true;a.error=false;a.seq++;
+      storeLocal();if(a.dirty)await flushCloud();refreshView();
+    }catch(e){alert('記録を保護するため、読み込みを中止しました。');console.warn(e);}
+    finally{authAction=false;syncUI();}
+  };
+  window.addEventListener('online',()=>{if(account&&!run&&!starting&&!authAction&&!account.conflict)syncNow().then(refreshView);else if(account?.dirty)flushCloud();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&account&&!run&&!starting&&!authAction&&!account.conflict)syncNow().then(refreshView);});
+
+  storeLocal();
   showPage('home');
   loadSounds();
+  initCloud();
 })();
 
 </script>
