@@ -1514,7 +1514,9 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
 
   // All locally hosted audio shares one AudioContext. No device registration.
   const SOUND_FILES = {bgm:'bgm.mp3', impact:'impact.mp3', correct:'correct.mp3', incorrect:'incorrect.mp3', clear:'clear.mp3'};
-  const EFFECT_GAIN = {impact: 2.0, correct: 2.0, incorrect: 2.0, clear: 1.4};
+  const EFFECT_GAIN = {impact: 4.0, correct: 4.5, incorrect: 2.5, clear: 1.6};
+  // Keep the background below the learner's speaking voice.
+  const BGM_GAIN_SCALE = 0.25;
   const soundBuffers = new Map();
   const fallbackMusic = new Audio(BGM);
   fallbackMusic.loop = true;
@@ -1542,7 +1544,7 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
     try { const c = audioContext(); if (c.state !== 'running') c.resume().catch(()=>{}); } catch(e) { console.warn(e); }
   }
   function setMusicVolume() {
-    const v = Math.max(0, Math.min(1,data.settings.volume));
+    const v = Math.max(0, Math.min(1,data.settings.volume)) * BGM_GAIN_SCALE;
     fallbackMusic.volume = v;
     if (musicGain) musicGain.gain.value = v;
   }
@@ -1572,9 +1574,18 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
   function loadSounds() {
     return soundReady ||= Promise.all(Object.entries(SOUND_FILES).map(async ([key,file]) => {
       try {
-        const r = await fetch(new URL(file,document.baseURI));
-        if (!r.ok) throw new Error('HTTP '+r.status);
-        const buffer = await audioContext().decodeAudioData(await r.arrayBuffer());
+        let response;
+        try {
+          response = await fetch(new URL(file,document.baseURI));
+          if (!response.ok) throw new Error('HTTP '+response.status);
+        } catch (e) {
+          if (key !== 'bgm') throw e;
+          // When no local BGM is present, try the existing URL via Web Audio.
+          // If cross-origin loading fails, keep the original HTML Audio fallback.
+          response = await fetch(BGM);
+          if (!response.ok) throw new Error('HTTP '+response.status);
+        }
+        const buffer = await audioContext().decodeAudioData(await response.arrayBuffer());
         soundBuffers.set(key,buffer);
         if (key === 'bgm' && wantsMusic) startMusic();
       } catch(e) { console.info('音源未読み込み:',file,e); }
