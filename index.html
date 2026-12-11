@@ -1267,6 +1267,15 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
           <input type="number" id="slow-sec" min="0.1" step="0.1" value="3.5">
         </div>
 
+        <div class="settings-block" id="transfer-start-settings">
+          <h3>つづきから始める（機種変更）</h3>
+          <label for="transfer-start-kanji">次に学ぶ漢字</label>
+          <select id="transfer-start-kanji"></select>
+          <p class="help" id="transfer-start-preview" aria-live="polite"></p>
+          <p class="help">選んだ漢字より前の未学習の漢字を学習・復習済みとして扱います。現在の学習記録と復習予定は残します。元の端末の詳細な記録を移す場合は、記録画面の保存・読み込みを使ってください。</p>
+          <button class="btn primary-btn" id="transfer-start-apply">この漢字から始める</button>
+        </div>
+
         <div class="settings-block">
           <h3>データ管理</h3>
           <button class="btn danger-btn" id="clear-records">すべての記録を削除</button>
@@ -2077,13 +2086,51 @@ body.is-levels,body.is-records,body.is-settings,body.is-mistakes {background:lin
       '#page-edit .settings-block'
     ).forEach((el, i) => {
       el.style.display =
-        el.id === 'sound-settings' || i === 1 || i === 3 ? '' : 'none';
+        el.id === 'sound-settings' || el.id === 'transfer-start-settings' || i === 1 || el.querySelector('#clear-records') ? '' : 'none';
     });
 
     $('kanji-volume').value = data.settings.volume;
     $('show-timer').closest('label').style.display = 'none';
 
+    const select = $('transfer-start-kanji');
+    const next = items.findIndex(q => !prog(q).firstDay);
+    select.replaceChildren(...items.map((q,i) => new Option((i+1)+'字目：'+q.char, String(i))));
+    select.add(new Option('全'+items.length+'字 学習済み', String(items.length)));
+    select.value = String(next < 0 ? items.length : next);
+    updateTransferPreview();
   }
+
+  function updateTransferPreview() {
+    const index = Number($('transfer-start-kanji').value);
+    const count = items.slice(0,index).filter(q=>!prog(q).firstDay).length;
+    const earlier = items.slice(0,index).filter(q=>prog(q).firstDay).length;
+    const reviewCount = items.filter(q=>prog(q).firstDay && due(q,previewDay())).length;
+    $('transfer-start-preview').textContent = data.session
+      ? '中断中の学習を終えてから設定してください。'
+      : count+'字を学習・復習済みにします。既存の記録 '+earlier+'字分は変更しません。'+(reviewCount ? ' 予定されている復習 '+reviewCount+'字は先に出題される場合があります。' : '');
+    $('transfer-start-apply').disabled = Boolean(data.session) || count===0;
+  }
+
+  $('transfer-start-kanji').onchange = updateTransferPreview;
+  $('transfer-start-apply').onclick = () => {
+    if (data.session || run) { alert('中断中の学習を終えてから設定してください。'); return; }
+    const index = Number($('transfer-start-kanji').value);
+    if (!Number.isInteger(index) || index < 0 || index > items.length) return;
+    const skipped = items.slice(0,index).filter(q=>!prog(q).firstDay);
+    if (!skipped.length) return;
+    const label = index === items.length ? '全'+items.length+'字 学習済み' : (index+1)+'字目「'+items[index].char+'」';
+    if (!confirm(label+'に設定しますか？\n'+skipped.length+'字を学習・復習済みにします。以前の学習履歴は復元されません。')) return;
+    for (const q of skipped) {
+      const p = prog(q);
+      // -1 denotes a manually transferred completion, not a real study day.
+      p.firstDay = -1;
+      p.done = Object.fromEntries([['new',-1], ...REVIEW_DAYS.map(([,key])=>[key,-1])]);
+      p.retryDay = 0;
+      p.transferred = true;
+    }
+    save();
+    showPage('home');
+  };
 
   function exportData() {
     const a = document.createElement('a');
